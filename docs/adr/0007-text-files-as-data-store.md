@@ -1,0 +1,67 @@
+---
+status: accepted
+date: 2026-12-04 (recorded after the fact; decided earlier during development)
+---
+
+# ADR-0007: Text files as the data store
+
+## Context and problem
+
+Reload gets the removable devices and the image files from the PiSCSI
+server; the Insert dialog needs them.
+
+Looking further ahead, the project's goal is a globally available menu that
+inserts an image with one click ([ADR-0004](0004-no-global-menu.md)). That
+menu would not live in this application but in a small component that
+runs alongside every application: a desk accessory, a system extension
+(INIT) or a Control Strip module. Such components run in a restricted
+environment:
+
+- They should stay as small and simple as possible, and can't
+  realistically use complex libraries such as Open Transport (or nanopb).
+- They must respond at once: a menu has to appear the moment it's
+  clicked, so there's no time for network requests.
+
+So the way the data is stored also decides how easily such a component can
+be built later.
+
+## Considered options
+
+- Plain text files in the Preferences folder
+- Lists kept in memory only
+- A binary file format
+
+## Decision
+
+Chosen: **text files** ("PiSCSI Devices", "PiSCSI Images"), type TEXT /
+creator ttxt, CR line endings. Fields are separated by one space; the name
+is always last so it may contain spaces, and the fields before it are
+always present (so `ro|rw` comes before the name). A device with no medium
+has no image field, rather than a "(no medium)" marker that could be a real
+file name.
+
+The files are meant as a simple, clean **interface between two kinds of
+program**:
+
+- A complex program (this application today) does the slow work: it talks
+  to the server over the network, asynchronously, and refreshes the files.
+- A simple component (a future desk accessory, INIT or Control Strip
+  module) only reads the files with the File Manager, which every
+  environment has, and builds its menu from the lines almost as they are,
+  with next to no processing. Reads are fast, and it needs no networking
+  and no Protobuf code.
+
+## Consequences
+
+- Good: a future global menu can be small and fast; the networking stays
+  in one program.
+- Good: viewable in SimpleText; trivial to parse; decoding writes lines
+  as it goes, so no list is kept in memory.
+- Bad: readers see what the last refresh saw, not live data (the Insert
+  dialog today; the global menu later).
+- The file formats are now an interface: change them with care, and keep
+  the readers in step (document any change here or in a new ADR).
+- To consider when a second reader exists: the files are rewritten in
+  place (emptied, then written), so a reader could catch one half-written.
+  Writing a temporary file and swapping it in (`FSpExchangeFiles`) would
+  avoid that.

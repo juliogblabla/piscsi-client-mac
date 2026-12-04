@@ -1,0 +1,291 @@
+/*
+ * PiSCSI (piscsi-client-mac) - a classic Macintosh client for PiSCSI.
+ *
+ * Demonstrates:
+ *   - Toolbox initialization
+ *   - Building a menu bar from 'MBAR'/'MENU' resources
+ *   - The Apple menu (About item + desk accessories)
+ *   - A main event loop with WaitNextEvent
+ *   - Showing an alert (About box) and a modal dialog (Preferences)
+ *   - Reading/writing a text file in the Preferences folder (prefs.c)
+ *   - Protobuf requests to a PiSCSI server over Open Transport, with a
+ *     progress dialog (fetch.c, piscsi.c)
+ *   - A dialog with a pop-up menu and a List Manager list (insert.c)
+ *
+ * Resources live in app.r.
+ */
+
+#include <Quickdraw.h>
+#include <Fonts.h>
+#include <Windows.h>
+#include <Menus.h>
+#include <TextEdit.h>
+#include <Dialogs.h>
+#include <Events.h>
+#include <ToolUtils.h>
+#include <Devices.h>
+#include <Memory.h>
+#include <Sound.h>
+#include <Resources.h>
+
+#include "prefs.h"
+#include "pstr.h"
+#include "constants.r"     /* resource IDs, shared with app.r */
+#include "fetch.h"
+#include "insert.h"
+
+static Boolean gQuit = false;
+
+/* ------------------------------------------------------------------ */
+
+static void InitToolbox(void)
+{
+    InitGraf(&qd.thePort);
+    InitFonts();
+    InitWindows();
+    InitMenus();
+    TEInit();
+    InitDialogs(NULL);
+    InitCursor();
+    FlushEvents(everyEvent, 0);
+}
+
+static void SetUpMenus(void)
+{
+    Handle     menuBar = GetNewMBar(kMenuBarID);
+    MenuHandle appleMenu;
+
+    SetMenuBar(menuBar);
+    DisposeHandle(menuBar);
+
+    /* Fill the Apple menu with the installed desk accessories /
+       Apple Menu Items folder contents. */
+    appleMenu = GetMenuHandle(kAppleMenuID);
+    AppendResMenu(appleMenu, 'DRVR');
+
+    DrawMenuBar();
+}
+
+/* ------------------------------------------------------------------ */
+/* Dialog item text helpers                                            */
+
+static void SetItemText(DialogPtr dlg, short item, ConstStr255Param text)
+{
+    short  type;
+    Handle h;
+    Rect   box;
+
+    GetDialogItem(dlg, item, &type, &h, &box);
+    SetDialogItemText(h, text);
+}
+
+static void GetItemText(DialogPtr dlg, short item, Str255 text)
+{
+    short  type;
+    Handle h;
+    Rect   box;
+
+    GetDialogItem(dlg, item, &type, &h, &box);
+    GetDialogItemText(h, text);
+}
+
+/* ------------------------------------------------------------------ */
+
+static void DoAbout(void)
+{
+    VersRecHndl vers;
+    Str255      longVersion;
+
+    /* The version line comes from the 'vers' 1 resource (see app.r). Its
+       long version string is packed right after the short one, so it
+       starts after shortVersion's length byte and characters. */
+    longVersion[0] = 0;
+    vers = (VersRecHndl)GetResource('vers', 1);
+    if (vers != NULL) {
+        unsigned char *s = (**vers).shortVersion;
+        unsigned char *l = s + s[0] + 1;
+
+        BlockMoveData(l, longVersion, l[0] + 1);
+        ReleaseResource((Handle)vers);
+    }
+    ParamText(longVersion, NULL, NULL, NULL);
+
+    /* An alert is just a dialog described by an 'ALRT' + 'DITL' pair.
+       Alert() shows it, runs its own modal loop and returns the item hit. */
+    Alert(kAboutAlertID, NULL);
+}
+
+/* Turn the port radio buttons on/off: one of them is always on. */
+static void SetPortChoice(DialogPtr dlg, Boolean custom)
+{
+    short  type;
+    Handle h;
+    Rect   box;
+
+    GetDialogItem(dlg, kPrefsPortDefault, &type, &h, &box);
+    SetControlValue((ControlHandle)h, custom ? 0 : 1);
+    GetDialogItem(dlg, kPrefsPortCustom, &type, &h, &box);
+    SetControlValue((ControlHandle)h, custom ? 1 : 0);
+}
+
+static void DoPreferences(void)
+{
+    DialogPtr dlg;
+    short     itemHit = 0;
+    Str255    hostname, port, password;
+    Boolean   customPort;
+    long      portNum;
+
+    dlg = GetNewDialog(kPrefsDialogID, NULL, (WindowPtr)-1);
+    if (dlg == NULL)
+        return;
+
+    /* Fill the fields from the prefs file (empty if it doesn't exist).
+       No port in the file means the default port. The dialog is still
+       invisible here, so nothing flickers. */
+    LoadPrefs(hostname, port, password);
+    customPort = (port[0] != 0);
+    SetItemText(dlg, kPrefsHostField, hostname);
+    SetItemText(dlg, kPrefsPortField, port);
+    SetItemText(dlg, kPrefsPasswordField, password);
+    SetPortChoice(dlg, customPort);
+
+    /* System 7 Dialog Manager conveniences:
+       - outline the default button and map Return/Enter to it
+       - map Esc / Cmd-. to Cancel
+       - show the I-beam cursor over edit fields */
+    SetDialogDefaultItem(dlg, kPrefsSave);
+    SetDialogCancelItem(dlg, kPrefsCancel);
+    SetDialogTracksCursor(dlg, true);
+
+    /* Put the insertion point in the Hostname field. */
+    SelectDialogItemText(dlg, kPrefsHostField, 0, 32767);
+
+    ShowWindow(dlg);
+
+    for (;;) {
+        ModalDialog(NULL, &itemHit);
+
+        if (itemHit == kPrefsCancel)
+            break;
+
+        if (itemHit == kPrefsPortDefault) {
+            customPort = false;
+            SetPortChoice(dlg, customPort);
+        } else if (itemHit == kPrefsPortCustom) {
+            customPort = true;
+            SetPortChoice(dlg, customPort);
+            /* Ready to type the number. */
+            SelectDialogItemText(dlg, kPrefsPortField, 0, 32767);
+        } else if (itemHit == kPrefsPortField) {
+            /* ModalDialog returns an edit field's item number when it is
+               clicked or typed into: using the field means Custom. */
+            if (!customPort) {
+                customPort = true;
+                SetPortChoice(dlg, customPort);
+            }
+        } else if (itemHit == kPrefsSave) {
+            /* With Custom, the port must be valid before saving. */
+            GetItemText(dlg, kPrefsPortField, port);
+            if (customPort && !ParsePort(port, &portNum)) {
+                ShowErrorAlert("The custom port must be a number "
+                               "from 1 to 65535.");
+                SelectDialogItemText(dlg, kPrefsPortField, 0, 32767);
+                continue;   /* keep the dialog open */
+            }
+            break;
+        }
+    }
+
+    if (itemHit == kPrefsSave) {
+        GetItemText(dlg, kPrefsHostField, hostname);
+        GetItemText(dlg, kPrefsPasswordField, password);
+        if (!customPort)
+            port[0] = 0;    /* default port: not stored in the file */
+        if (SavePrefs(hostname, port, password) != noErr)
+            SysBeep(10);    /* minimal error feedback */
+    }
+
+    DisposeDialog(dlg);
+}
+
+/* ------------------------------------------------------------------ */
+
+static void DoMenuCommand(long menuResult)
+{
+    short menuID = HiWord(menuResult);
+    short item   = LoWord(menuResult);
+
+    switch (menuID) {
+    case kAppleMenuID:
+        if (item == kAppleAbout) {
+            DoAbout();
+        } else {
+            /* Open the chosen desk accessory. */
+            Str255 daName;
+            GetMenuItemText(GetMenuHandle(kAppleMenuID), item, daName);
+            OpenDeskAcc(daName);
+        }
+        break;
+
+    case kFileMenuID:
+        if (item == kFilePrefs)
+            DoPreferences();
+        else if (item == kFileReload)
+            DoFetch();
+        else if (item == kFileInsert)
+            DoInsertImage();
+        else if (item == kFileQuit)
+            gQuit = true;
+        break;
+    }
+
+    HiliteMenu(0);  /* un-highlight the menu title */
+}
+
+static void DoMouseDown(EventRecord *event)
+{
+    WindowPtr window;
+    short     part = FindWindow(event->where, &window);
+
+    switch (part) {
+    case inMenuBar:
+        DoMenuCommand(MenuSelect(event->where));
+        break;
+    case inSysWindow:
+        /* A click in a desk accessory window. */
+        SystemClick(event, window);
+        break;
+    }
+}
+
+static void EventLoop(void)
+{
+    EventRecord event;
+
+    while (!gQuit) {
+        if (!WaitNextEvent(everyEvent, &event, 30, NULL))
+            continue;   /* null event: nothing to do */
+
+        switch (event.what) {
+        case mouseDown:
+            DoMouseDown(&event);
+            break;
+
+        case keyDown:
+        case autoKey:
+            if (event.modifiers & cmdKey)
+                DoMenuCommand(MenuKey((char)(event.message & charCodeMask)));
+            break;
+        }
+    }
+}
+
+int main(void)
+{
+    InitToolbox();
+    SetUpMenus();
+    EventLoop();
+    FetchShutdown();
+    return 0;
+}

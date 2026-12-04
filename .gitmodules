@@ -1,0 +1,6 @@
+[submodule "third_party/nanopb"]
+	path = third_party/nanopb
+	url = https://github.com/nanopb/nanopb.git
+[submodule "third_party/piscsi"]
+	path = third_party/piscsi
+	url = https://github.com/PiSCSI/piscsi.git

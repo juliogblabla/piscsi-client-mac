@@ -1,0 +1,76 @@
+# Testing
+
+## Automated: the protocol code
+
+```sh
+tests/run.sh
+```
+
+It compiles `piscsi.c` and nanopb for the development machine, generates
+Python code from PiSCSI's `piscsi_interface.proto` (in the
+`third_party/piscsi` submodule), and checks with Google's
+Protobuf library that:
+
+- requests (DEVICES_INFO, DEFAULT_IMAGE_FILES_INFO, INSERT, EJECT, with and
+  without a password) decode to the intended `PbCommand`;
+- results decode to the expected lines of "PiSCSI Devices" and "PiSCSI
+  Images", and server errors, a missing password and corrupt data give the
+  expected messages.
+
+It needs a C compiler, the submodules (`git submodule update --init`) and
+the `.venv` described in README.md.
+
+## Manual: in an emulator
+
+Everything else (Toolbox UI, Open Transport, files) is tested by hand. The
+author uses QEMU's 68K Mac emulation with user-mode networking
+(`-nic user,model=dp8393x`): the host is 10.0.2.2, DNS 10.0.2.3, and DHCP
+works.
+
+Before a release, go through this list with a fresh build.
+
+### Preferences
+
+- [ ] With no "PiSCSI Prefs" file: the dialog opens with empty fields and
+      "Default (6868)" selected.
+- [ ] Save, reopen: the values are kept. The file has no Port line for the
+      default port and no Password line for an empty password.
+- [ ] Typing in the port field selects "Custom:". A custom port of 0, 70000
+      or "abc" shows an alert and keeps the dialog open.
+- [ ] Cancel, Esc and ⌘. close without saving.
+
+### Reload
+
+- [ ] Without a prefs file: an alert says to use Preferences.
+- [ ] With an IP address and with a host name: both connect.
+- [ ] Wrong host, wrong port (connection refused), PiSCSI stopped: clear
+      alerts.
+- [ ] Server with a password, wrong or no password: the password alert.
+- [ ] Stop (button, Esc, ⌘.) during the lookup, the connect and the
+      transfer: stops at once (or after "Stopping…" during an open), and no
+      partial files are left.
+- [ ] "PiSCSI Devices" and "PiSCSI Images" open in SimpleText and match
+      `scsictl -l` and `scsictl -e`.
+
+### Insert Image
+
+- [ ] Before any Reload: the "load first" alert, every time (also the
+      second time in a row).
+- [ ] No removable devices: the matching alert.
+- [ ] The pop-up lists the removable devices; it starts on an empty drive.
+- [ ] The list shows only images of the device's type; switching devices
+      updates it.
+- [ ] Insert is dimmed until an image is selected; arrow keys and
+      double-click work.
+- [ ] Insert: progress dialog, then the files are reloaded and the Mac
+      mounts the disc.
+- [ ] A drive with a disc: the eject message (with a long image name: not
+      cut) and Force Eject; Force Eject ejects and reloads.
+- [ ] A type with no images: the "no images" message, button dimmed.
+
+### Other
+
+- [ ] About box: version from `vers` 1, all lines visible.
+- [ ] Get Info in the Finder shows the version.
+- [ ] Menu shortcuts: ⌘R, ⌘I, ⌘,, ⌘Q.
+- [ ] Black-and-white screen: the progress bar uses a gray pattern.

@@ -1,0 +1,64 @@
+/*
+ * constants.r - resource IDs and item numbers shared by the Rez source
+ * (app.r) and the C sources (app.c, fetch.c).
+ *
+ * Both the Rez and C preprocessors understand #define, so the values live
+ * only here. Use plain #defines only: Rez doesn't understand C enums,
+ * typedefs or declarations, and C doesn't understand Rez resources.
+ */
+#ifndef CONSTANTS_R
+#define CONSTANTS_R
+
+/* ---- Menus ---- */
+#define kMenuBarID          128     /* 'MBAR' */
+
+#define kAppleMenuID        128     /* 'MENU' */
+#define kAppleAbout         1       /* item 2 is a divider; desk accessories follow */
+
+#define kFileMenuID         129     /* 'MENU' */
+#define kFileReload         1
+#define kFileInsert         2
+/* item 3 is a divider */
+#define kFilePrefs          4
+/* item 5 is a divider */
+#define kFileQuit           6
+
+/* ---- About box ---- */
+#define kAboutAlertID       128     /* 'ALRT' + 'DITL' */
+
+/* ---- Preferences dialog ---- */
+#define kPrefsDialogID      129     /* 'DLOG' + 'DITL' */
+/* Item numbers are the items' positions in the 'DITL' (1-based): keep
+   the order of the items in app.r in step with these. */
+#define kPrefsSave          1       /* default button */
+#define kPrefsCancel        2
+#define kPrefsHostLabel     3
+#define kPrefsHostField     4
+#define kPrefsPortLabel     5
+#define kPrefsPortField     6       /* the custom port */
+#define kPrefsPasswordLabel 7
+#define kPrefsPasswordField 8
+#define kPrefsPortDefault   9       /* radio button */
+#define kPrefsPortCustom    10      /* radio button */
+
+/* ---- Error alert (Fetch) ---- */
+#define kErrorAlertID       130     /* 'ALRT' + 'DITL'; text item is "^0" */
+
+/* ---- Fetch progress dialog ---- */
+#define kFetchDialogID      131     /* 'DLOG' + 'DITL' */
+#define kFetchStop          1       /* button */
+#define kFetchStatus        2       /* static text */
+#define kFetchBar           3       /* user item: progress bar */
+
+/* ---- Insert Image dialog ---- */
+#define kInsertDialogID     132     /* 'DLOG' + 'DITL' */
+#define kInsertDeviceCntlID 132     /* 'CNTL': the "Device:" pop-up */
+#define kInsertDeviceMenuID 133     /* 'MENU': its (empty) menu */
+#define kInsertOK           1       /* default button: Insert / Force Eject */
+#define kInsertCancel       2
+#define kInsertDevice       3       /* control: the pop-up */
+#define kInsertImageLabel   4       /* static text */
+#define kInsertList         5       /* user item: the image list */
+#define kInsertMessage      6       /* static text, in the list's place */
+
+#endif

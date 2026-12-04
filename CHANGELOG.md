@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+the `vers` resources in `app.r`.
+
+## [Unreleased]
+
+## [0.9] - 2026-12
+
+First version.
+
+### Added
+
+- File > Reload (⌘R): gets the removable devices and the image files from
+  the PiSCSI server into "PiSCSI Devices" and "PiSCSI Images" in the
+  Preferences folder, with a progress dialog (Stop, Esc, ⌘.).
+- File > Insert Image… (⌘I): device pop-up menu, list of the images of the
+  device's type, Insert; for a drive with a medium, a message and Force
+  Eject. Reloads afterwards.
+- File > Preferences… (⌘,): host name or IP address, port (default 6868 or
+  custom), optional password.
+- About box with version, copyright, project page and credits.
+- Asynchronous Open Transport networking; PiSCSI protocol with nanopb.

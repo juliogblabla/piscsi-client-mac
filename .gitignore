@@ -1,0 +1,13 @@
+# Build output (cmake -B build)
+/build/
+
+# Python environment for the nanopb generator and the tests
+# (see README.md, CMakeLists.txt and tests/run.sh)
+/.venv/
+__pycache__/
+
+# Host test build output (tests/run.sh)
+/tests/build/
+
+# macOS Finder metadata
+.DS_Store

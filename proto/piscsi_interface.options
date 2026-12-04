@@ -1,0 +1,20 @@
+# nanopb options for piscsi_interface.proto, which comes from PiSCSI
+# (third_party/piscsi/proto, a git submodule). Used by the build
+# (CMakeLists.txt) and tests/run.sh.
+# (see https://jpa.kapsi.fi/nanopb/docs/reference.html#generator-options)
+#
+# Strings, repeated fields and maps have no maximum size here, so nanopb
+# generates them as *callbacks* (pb_callback_t): the C code decides at run
+# time what to do with each value (copy it, write it to a file, or skip it
+# by leaving the callback NULL). That keeps the structs small, which
+# matters with a few hundred KB of memory.
+
+# PbResult.result is a "oneof". By default nanopb stores a oneof as a C union,
+# and the member is only known once its tag has been read, which makes it
+# hard to set callbacks inside it beforehand. no_unions turns each member
+# into a normal optional field (with a has_ flag), so we can set the
+# callbacks of devices_info / image_files_info before decoding.
+piscsi_interface.PbResult       no_unions:true
+
+# Generate piscsi_interface_PbDeviceType_name() etc. to print enum names.
+*                               enum_to_string:true

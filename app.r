@@ -1,0 +1,309 @@
+/*
+ * PiSCSI resources (Rez source).
+ * Resource IDs and item numbers come from constants.r, which the C
+ * sources include too.
+ */
+
+#include "constants.r"
+
+#include "Menus.r"
+#include "Dialogs.r"
+#include "Controls.r"
+#include "ControlDefinitions.r"
+#include "Processes.r"
+#include "MacTypes.r"          /* 'vers' */
+
+/* ---------------- Menus ---------------- */
+
+resource 'MBAR' (kMenuBarID) {
+    { kAppleMenuID, kFileMenuID }
+};
+
+resource 'MENU' (kAppleMenuID, "Apple") {
+    kAppleMenuID, textMenuProc,
+    allEnabled,     /* "-" dividers are always dimmed by the Menu Manager */
+    enabled, apple,
+    {
+        "About PiSCSI\0xC9",   noIcon, noKey, noMark, plain;  /* \0xC9 = ellipsis in MacRoman */
+        "-",                   noIcon, noKey, noMark, plain;
+    }
+};
+
+resource 'MENU' (kFileMenuID, "File") {
+    kFileMenuID, textMenuProc,
+    allEnabled,     /* "-" dividers are always dimmed by the Menu Manager */
+    enabled, "File",
+    {
+        "Reload",           noIcon, "R",   noMark, plain;   /* Cmd-R */
+        "Insert Image\0xC9", noIcon, "I",  noMark, plain;   /* Cmd-I */
+        "-",                noIcon, noKey, noMark, plain;
+        "Preferences\0xC9", noIcon, ",",   noMark, plain;   /* Cmd-, */
+        "-",                noIcon, noKey, noMark, plain;
+        "Quit",             noIcon, "Q",   noMark, plain;
+    }
+};
+
+/* ---------------- About box (alert) ---------------- */
+
+/* "^0" is the version line, filled in from the 'vers' resource by
+   DoAbout() in app.c, so the version is written in one place only. */
+resource 'ALRT' (kAboutAlertID) {
+    { 0, 0, 180, 380 },
+    kAboutAlertID,              /* DITL id */
+    {
+        OK, visible, silent;    /* stage 4 */
+        OK, visible, silent;    /* stage 3 */
+        OK, visible, silent;    /* stage 2 */
+        OK, visible, silent     /* stage 1 */
+    },
+    alertPositionMainScreen
+};
+
+resource 'DITL' (kAboutAlertID) {
+    {
+        { 148, 300, 168, 360 },
+        Button { enabled, "OK" };
+
+        { 16, 20, 32, 360 },
+        StaticText { disabled, "PiSCSI Client for Macintosh" };
+
+        { 34, 20, 50, 360 },
+        StaticText { disabled, "Version ^0" };
+
+        /* \0xA9 = the copyright sign in MacRoman */
+        { 52, 20, 68, 360 },
+        StaticText { disabled, "Copyright \0xA9 2026 Julio Gerchman" };
+
+        { 76, 20, 92, 360 },
+        StaticText { disabled, "https://github.com/juliogblabla/piscsi-client-mac" };
+
+        /* two lines: the Dialog Manager wraps the text in the box */
+        { 104, 20, 136, 360 },
+        StaticText { disabled,
+            "Built using the open-source projects PiSCSI, Retro68, and nanopb." };
+    }
+};
+
+/* ---------------- Preferences (modal, no title bar) ---------------- */
+
+/* DITL items are numbered by their order (1-based); the order must match
+   the item numbers in constants.r. */
+
+resource 'DLOG' (kPrefsDialogID) {
+    { 0, 0, 184, 340 },
+    dBoxProc,                   /* plain modal box: no title bar */
+    invisible,                  /* shown after setup in DoPreferences() */
+    noGoAway,
+    0,
+    kPrefsDialogID,             /* DITL id */
+    "",
+    alertPositionMainScreen
+};
+
+resource 'DITL' (kPrefsDialogID) {
+    {
+        /* kPrefsSave */          { 149, 250, 169, 320 },
+        Button { enabled, "Save" };
+
+        /* kPrefsCancel */        { 149, 165, 169, 235 },
+        Button { enabled, "Cancel" };
+
+        /* kPrefsHostLabel */     { 20, 20, 36, 150 },
+        StaticText { disabled, "Hostname" };
+
+        /* kPrefsHostField */     { 20, 160, 36, 320 },
+        EditText { enabled, "" };
+
+        /* kPrefsPortLabel */     { 52, 20, 68, 150 },
+        StaticText { disabled, "Port" };
+
+        /* the custom port, next to the "Custom:" radio button */
+        /* kPrefsPortField */     { 76, 240, 92, 300 },
+        EditText { enabled, "" };
+
+        /* kPrefsPasswordLabel */ { 108, 20, 124, 150 },
+        StaticText { disabled, "Password (optional)" };
+
+        /* kPrefsPasswordField */ { 108, 160, 124, 320 },
+        EditText { enabled, "" };
+
+        /* The code turns these on and off (they don't do it themselves).
+           6868 is kPiscsiDefaultPort in piscsi.h. */
+        /* kPrefsPortDefault */   { 51, 156, 69, 320 },
+        RadioButton { enabled, "Default (6868)" };
+
+        /* kPrefsPortCustom */    { 75, 156, 93, 235 },
+        RadioButton { enabled, "Custom:" };
+    }
+};
+
+/* ---------------- Error alert (used by Fetch) ---------------- */
+
+/* StopAlert() draws the stop icon at the top left; "^0" is replaced by
+   the text passed to ParamText() (ShowErrorAlert() in pstr.c). */
+resource 'ALRT' (kErrorAlertID) {
+    { 0, 0, 150, 360 },
+    kErrorAlertID,              /* DITL id */
+    {
+        OK, visible, sound1;
+        OK, visible, sound1;
+        OK, visible, sound1;
+        OK, visible, sound1
+    },
+    alertPositionMainScreen
+};
+
+resource 'DITL' (kErrorAlertID) {
+    {
+        { 118, 280, 138, 345 },
+        Button { enabled, "OK" };
+
+        { 10, 74, 110, 345 },
+        StaticText { disabled, "^0" };
+    }
+};
+
+/* ---------------- Fetch progress (modal, no title bar) ---------------- */
+
+/* Item order must match kFetchStop, kFetchStatus, kFetchBar. */
+
+resource 'DLOG' (kFetchDialogID) {
+    { 0, 0, 110, 320 },
+    dBoxProc,
+    invisible,
+    noGoAway,
+    0,
+    kFetchDialogID,             /* DITL id */
+    "",
+    alertPositionMainScreen
+};
+
+resource 'DITL' (kFetchDialogID) {
+    {
+        /* kFetchStop */   { 78, 230, 98, 300 },
+        Button { enabled, "Stop" };
+
+        /* current status, set by the code */
+        /* kFetchStatus */ { 12, 20, 44, 300 },
+        StaticText { disabled, "Starting\0xC9" };
+
+        /* progress bar, drawn by DrawProgressBar() in fetch.c */
+        /* kFetchBar */    { 52, 20, 64, 300 },
+        UserItem { disabled };
+    }
+};
+
+/* ---------------- Insert Image (modal, no title bar) ---------------- */
+
+/* Item order must match kInsertOK ... kInsertMessage. The list and the
+   message share the same place; the code shows one or the other. */
+
+resource 'DLOG' (kInsertDialogID) {
+    { 0, 0, 320, 400 },
+    dBoxProc,
+    invisible,
+    noGoAway,
+    0,
+    kInsertDialogID,            /* DITL id */
+    "",
+    alertPositionMainScreen
+};
+
+resource 'DITL' (kInsertDialogID) {
+    {
+        /* kInsertOK: wide enough for "Force Eject" */
+        /* kInsertOK */         { 285, 285, 305, 385 },
+        Button { enabled, "Insert" };
+
+        /* kInsertCancel */     { 285, 190, 305, 270 },
+        Button { enabled, "Cancel" };
+
+        /* kInsertDevice */     { 15, 15, 35, 385 },
+        Control { enabled, kInsertDeviceCntlID };
+
+        /* kInsertImageLabel */ { 50, 15, 66, 385 },
+        StaticText { disabled, "Image:" };
+
+        /* list, drawn by DrawList() in insert.c (with a scroll bar) */
+        /* kInsertList */       { 70, 15, 270, 385 },
+        UserItem { disabled };
+
+        /* the message is set with SetLongItemText (pstr.c): it can be
+           longer than 255 characters. About 12 lines fit. */
+        /* kInsertMessage */    { 70, 15, 270, 385 },
+        StaticText { disabled, "" };
+    }
+};
+
+/* A pop-up menu control. When created, its fields mean: value = title
+   style (0: plain, left-justified), max = title width in pixels, min =
+   the 'MENU' ID. Afterwards min..max are the menu's items, and value the
+   chosen one. popupFixedWidth: the control keeps its width, instead of
+   shrinking to fit the menu. */
+resource 'CNTL' (kInsertDeviceCntlID) {
+    { 15, 15, 35, 385 },
+    popupTitleLeftJust,
+    visible,
+    60,                         /* title width */
+    kInsertDeviceMenuID,
+    popupMenuProc + popupFixedWidth,
+    0,
+    "Device:"
+};
+
+/* Filled with the devices at run time. */
+resource 'MENU' (kInsertDeviceMenuID) {
+    kInsertDeviceMenuID, textMenuProc,
+    allEnabled,
+    enabled, "",
+    {
+    }
+};
+
+/* ---------------- Version ---------------- */
+
+/* 'vers' 1 is the application's version: the Finder's Get Info window
+   shows the long version string, and the About box shows it too.
+   'vers' 2 is the version of the package the application belongs to;
+   Get Info shows its long string under the name.
+
+   The numeric version is in BCD: 0x00, 0x90 = 0.9.0 (the second byte
+   holds the minor version and the bug fix version, 4 bits each). */
+resource 'vers' (1) {
+    0x00, 0x90,
+    release, 0x00,
+    0,                          /* region code: 0 = US */
+    "0.9",
+    "0.9 \0xD0 December 2026"   /* \0xD0 = en dash in MacRoman */
+};
+
+resource 'vers' (2) {
+    0x00, 0x90,
+    release, 0x00,
+    0,
+    "0.9",
+    "PiSCSI Client for Macintosh 0.9"
+};
+
+/* ---------------- Process Manager info ---------------- */
+
+resource 'SIZE' (-1) {
+    reserved,
+    acceptSuspendResumeEvents,
+    reserved,
+    canBackground,
+    doesActivateOnFGSwitch,
+    backgroundAndForeground,
+    dontGetFrontClicks,
+    ignoreChildDiedEvents,
+    is32BitCompatible,
+    notHighLevelEventAware,
+    onlyLocalHLEvents,
+    notStationeryAware,
+    dontUseTextEditServices,
+    reserved,
+    reserved,
+    reserved,
+    1024 * 1024,                /* preferred size: room for big image lists */
+    384 * 1024                  /* minimum size */
+};
