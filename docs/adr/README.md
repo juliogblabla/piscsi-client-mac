@@ -32,3 +32,4 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0016](0016-nanopb-as-git-submodule.md) | nanopb as a git submodule | accepted |
 | [0017](0017-piscsi-proto-from-submodule.md) | PiSCSI's .proto from a git submodule | accepted |
 | [0018](0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build | accepted |
+| [0019](0019-application-icons-with-png2rez.md) | Application icons from PNG files, converted by png2rez | accepted |

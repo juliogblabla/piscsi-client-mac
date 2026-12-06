@@ -72,5 +72,9 @@ Before a release, go through this list with a fresh build.
 
 - [ ] About box: version from `vers` 1, all lines visible.
 - [ ] Get Info in the Finder shows the version.
+- [ ] The red panda icon for PiSCSI: in the Finder (by Icon and by Small
+      Icon), in Get Info and in the Application menu (the app switcher),
+      at every screen depth (black and white, 16 colors, 256 colors,
+      thousands).
 - [ ] Menu shortcuts: ⌘R, ⌘I, ⌘,, ⌘Q.
 - [ ] Black-and-white screen: the progress bar uses a gray pattern.

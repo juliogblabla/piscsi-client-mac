@@ -20,7 +20,8 @@ the app.
 Chosen: **`vers` 1** (the app's version, shown by Get Info and the About
 box) and **`vers` 2** (the package version). The About box shows the name,
 version and date, copyright, project page (https), and credits to PiSCSI,
-Retro68 and nanopb. No email address.
+Retro68 and nanopb (and png2rez since the icons, ADR-0019). No email
+address.
 
 ## Consequences
 

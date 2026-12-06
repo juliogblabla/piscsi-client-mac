@@ -61,4 +61,10 @@
 #define kInsertList         5       /* user item: the image list */
 #define kInsertMessage      6       /* static text, in the list's place */
 
+/* ---- Finder: application icon (app.r only) ---- */
+#define kAppIconID          128     /* icon family: 'ICN#' 'icl4' 'icl8'
+                                       'ics#' 'ics4' 'ics8' */
+#define kAppFREFID          128     /* 'FREF': the application file */
+#define kAppBNDLID          128     /* 'BNDL' */
+
 #endif

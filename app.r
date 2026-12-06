@@ -12,6 +12,7 @@
 #include "ControlDefinitions.r"
 #include "Processes.r"
 #include "MacTypes.r"          /* 'vers' */
+#include "Finder.r"            /* 'FREF', 'BNDL' */
 
 /* ---------------- Menus ---------------- */
 
@@ -80,7 +81,7 @@ resource 'DITL' (kAboutAlertID) {
         /* two lines: the Dialog Manager wraps the text in the box */
         { 104, 20, 136, 360 },
         StaticText { disabled,
-            "Built using the open-source projects PiSCSI, Retro68, and nanopb." };
+            "Built using the open-source projects PiSCSI, Retro68, nanopb, and png2rez." };
     }
 };
 
@@ -283,6 +284,45 @@ resource 'vers' (2) {
     0,
     "0.9",
     "PiSCSI Client for Macintosh 0.9"
+};
+
+/* ---------------- Finder: the application's icon ---------------- */
+
+/* The icon family (ADR-0019). png2rez converted each PNG in icons/ into
+ * a file in the build directory, where Rez runs; $$read includes the
+ * file's bytes as the resource's data. The Finder picks the member that
+ * suits the size and the screen's colors: 'ICN#' and 'ics#' also hold the
+ * mask (which pixels belong to the icon) for their size. */
+data 'ICN#' (kAppIconID, purgeable) { $$read("app-ICN.bin") };
+data 'icl4' (kAppIconID, purgeable) { $$read("app-icl4.bin") };
+data 'icl8' (kAppIconID, purgeable) { $$read("app-icl8.bin") };
+data 'ics#' (kAppIconID, purgeable) { $$read("app-ics.bin") };
+data 'ics4' (kAppIconID, purgeable) { $$read("app-ics4.bin") };
+data 'ics8' (kAppIconID, purgeable) { $$read("app-ics8.bin") };
+
+/* The signature resource: its type is the application's creator code
+ * (CREATOR in CMakeLists.txt), and the Finder shows its string in the
+ * Get Info window. */
+type 'PiSC' as 'STR ';
+resource 'PiSC' (0, purgeable) {
+    "PiSCSI Client for Macintosh"
+};
+
+/* File reference: files of type 'APPL' (this application itself) use
+ * local icon 0. */
+resource 'FREF' (kAppFREFID, purgeable) {
+    'APPL', 0, ""
+};
+
+/* The bundle ties it together for the Finder: for creator 'PiSC', local
+ * icon 0 is the icon family kAppIconID, and local FREF 0 is kAppFREFID.
+ * The Finder only reads it when the file's "has bundle" flag is set. */
+resource 'BNDL' (kAppBNDLID, purgeable) {
+    'PiSC', 0,
+    {
+        'ICN#', {0, kAppIconID},
+        'FREF', {0, kAppFREFID}
+    }
 };
 
 /* ---------------- Process Manager info ---------------- */

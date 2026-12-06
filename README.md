@@ -68,16 +68,17 @@ It was then tested on real hardware:
 ## Building
 
 You need [Retro68](https://github.com/autc04/Retro68) built for 68K (with
-Apple's Universal Interfaces) and CMake.
+Apple's Universal Interfaces), CMake, and a C++17 compiler with Boost
+(which Retro68 needs too) to build png2rez.
 
-nanopb and PiSCSI (for its protocol definition) are git submodules, so
-clone with `--recursive`:
+nanopb, PiSCSI (for its protocol definition) and png2rez (for the icons)
+are git submodules, so clone with `--recursive`:
 
 ```sh
 git clone --recursive https://github.com/juliogblabla/piscsi-client-mac.git
 ```
 
-(After a plain clone, run `git submodule update --init`. GitHub's
+(After a plain clone, run `git submodule update --init --recursive`. GitHub's
 "Download ZIP" doesn't include submodules.)
 
 The build generates the protocol code from PiSCSI's `.proto` with nanopb's
@@ -101,6 +102,11 @@ The results are in `build/`: `PiSCSI.dsk` (a disk image for emulators),
 The protocol code is generated into `build/generated/`, and again
 whenever the `.proto` or `proto/piscsi_interface.options` changes.
 
+The application icon is drawn as PNG files in `icons/`, one per size
+(32×32, 16×16) and depth (1, 4 and 8 bits). The build converts them into
+icon resources with [png2rez](https://github.com/juliogblabla/png2rez),
+which it first builds for your computer.
+
 ## Testing
 
 `tests/run.sh` checks the protocol code against Google's Protobuf library on
@@ -117,7 +123,7 @@ emulator; see [docs/TESTING.md](docs/TESTING.md).
 
 Planned improvements:
 
-- Icons for the application and its preference files.
+- Icons for the preference files.
 - A Control Strip module for one-click operation.
 - A Statistics view to monitor the SCSI transfer speed.
 - Find out whether the app can be notified when the Finder ejects a disc,
@@ -129,7 +135,9 @@ Built using the open-source projects [PiSCSI](https://github.com/PiSCSI/piscsi),
 [Retro68](https://github.com/autc04/Retro68) and
 [nanopb](https://jpa.kapsi.fi/nanopb/) (zlib license; a git submodule in
 `third_party/nanopb`). The protocol definition comes from PiSCSI (a git
-submodule in `third_party/piscsi`).
+submodule in `third_party/piscsi`). The icon is converted by
+[png2rez](https://github.com/juliogblabla/png2rez) (GPL-3.0-or-later, used
+only as a build tool; a git submodule in `third_party/png2rez`).
 
 Developed with the help of Claude Code (Anthropic); see
 [docs/DESIGN.md](docs/DESIGN.md#ai-assistance).

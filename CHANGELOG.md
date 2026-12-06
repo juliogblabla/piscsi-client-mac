@@ -6,6 +6,15 @@ the `vers` resources in `app.r`.
 
 ## [Unreleased]
 
+### Added
+
+- Application icon (a red panda), in black and white, 16 and 256 colors,
+  at both sizes; the application's creator code is now `PiSC`.
+
+### Changed
+
+- About box: png2rez added to the open-source projects in the credits.
+
 ## [0.9] - 2026-12
 
 First version.

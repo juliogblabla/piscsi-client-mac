@@ -12,7 +12,7 @@ cmake --build build      # must finish with no warnings
 tests/run.sh             # host tests of piscsi.c
 ```
 
-Both need the git submodules (`git submodule update --init`) and the
+Both need the git submodules (`git submodule update --init --recursive`) and the
 `.venv` Python environment (`python3 -m venv .venv`, then
 `.venv/bin/pip install protobuf grpcio-tools`): the build generates the
 protocol code with nanopb (ADR-0018).
@@ -48,6 +48,11 @@ check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
   is regenerated), extend `tests/test_protocol.py`, and commit the
   submodule. Our nanopb options are in `proto/`. Generated code is never
   checked in.
+- **png2rez is a git submodule** (`third_party/png2rez`, ADR-0019), a
+  build tool that converts `icons/*.png` into the icon family. Never edit
+  it. Change an icon by editing its PNG (exact size, 32x32 or 16x16; one
+  PNG per depth, keep the masks in step); never check in generated icon
+  data.
 - Comments explain the classic Toolbox for a learner; keep that style.
 
 ## Keeping the documents current

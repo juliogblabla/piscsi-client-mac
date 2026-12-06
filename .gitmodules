@@ -4,3 +4,6 @@
 [submodule "third_party/piscsi"]
 	path = third_party/piscsi
 	url = https://github.com/PiSCSI/piscsi.git
+[submodule "third_party/png2rez"]
+	path = third_party/png2rez
+	url = https://github.com/juliogblabla/png2rez.git

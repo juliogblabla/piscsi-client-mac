@@ -64,11 +64,13 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `insert.c/.h` | The Insert Image dialog: device pop-up menu, image list, eject message. |
 | `pstr.c/.h` | Small string helpers (Pascal and C strings), setting long dialog texts, the error alert. |
 | `constants.r` | Resource IDs and dialog item numbers, shared by the Rez and C sources. |
-| `app.r` | All resources: menus, dialogs, alerts, the pop-up control, `vers`, `SIZE`. |
+| `app.r` | All resources: menus, dialogs, alerts, the pop-up control, `vers`, `SIZE`, the icon family and the Finder's `BNDL`/`FREF`. |
+| `icons/` | The application icon as PNG files, one per size and depth, converted by png2rez during the build. |
 | `proto/` | Our nanopb options for PiSCSI's `piscsi_interface.proto`. |
 | `third_party/piscsi/` | PiSCSI, a git submodule pinned to commit 485298f, for its `proto/piscsi_interface.proto`. |
 | `third_party/nanopb/` | nanopb 0.4.9.3 (zlib license), a git submodule pinned to the `nanopb-0.4.9.3` tag. |
-| `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protocol code with nanopb into `build/generated/`. |
+| `third_party/png2rez/` | png2rez (GPL-3.0-or-later, a build tool only), a git submodule pinned to commit 67f0fa9: converts the icon PNGs into resources. |
+| `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protocol code with nanopb into `build/generated/`, and converts the icons with png2rez. |
 | `tests/` | Host tests of the protocol code against Google's Protobuf library (`tests/run.sh`). See [TESTING.md](TESTING.md). |
 | `docs/` | This document, the [decision records](adr/README.md) and the [test checklist](TESTING.md). |
 | `CLAUDE.md` | Instructions for AI coding assistants working on this project. |
@@ -222,6 +224,7 @@ was chosen and why, and the consequences. In short:
 | [0016](adr/0016-nanopb-as-git-submodule.md) | nanopb as a git submodule, pinned to 0.4.9.3 | A trimmed copy, `git subtree`, CMake `FetchContent` |
 | [0017](adr/0017-piscsi-proto-from-submodule.md) | PiSCSI (for its .proto) as a git submodule | A copy with a provenance README and update script; sparse checkout |
 | [0018](adr/0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build (custom command) | Checked-in code with a regenerate target; nanopb's CMake module |
+| [0019](adr/0019-application-icons-with-png2rez.md) | Application icons from PNGs, converted by png2rez (submodule) during the build; creator `PiSC` | Icons drawn in ResEdit kept as hex; PNGs converted once and checked in |
 
 ---
 
@@ -278,6 +281,10 @@ author, ending with version 0.9 in December 2026.
     the copy came from (checked identical) (ADR-0017).
 21. **Protocol code generated during the build** by a CMake custom command;
     `generated/` and `generate_proto.sh` removed (ADR-0018).
+22. **Application icon:** PNGs drawn per size and depth, converted into
+    the icon family by png2rez (a git submodule) during the build;
+    creator code `PiSC` with signature, `FREF` and `BNDL` resources
+    (ADR-0019).
 
 ---
 
@@ -289,6 +296,8 @@ author, ending with version 0.9 in December 2026.
 | CMake | Retro68 toolchain file | The build |
 | Open Transport libraries | `OpenTransport`, `OpenTransportApp`, `OpenTptInet` (68K) | Networking |
 | nanopb | 0.4.9.3 | Protobuf encoding and decoding |
+| png2rez | commit 67f0fa9 (built with the machine's C++ compiler and Boost) | Converting the icon PNGs into icon resources |
+| GIMP | | Drawing the icons |
 | Python 3 venv | `protobuf`, `grpcio-tools` | Running the nanopb generator; checking messages with Google's Protobuf library |
 | QEMU | 68K Mac emulation, `-nic user,model=dp8393x` | Running and testing the app |
 | Mini vMac | System 7.0.1 | First tests (no Open Transport) |

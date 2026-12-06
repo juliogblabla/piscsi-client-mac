@@ -60,8 +60,38 @@ add_custom_command(
     VERBATIM)
 
 # ---------------------------------------------------------------------------
+# Application icons, converted from PNG files by png2rez while building
+# (ADR-0019)
+#
+# A classic Mac icon is not one picture but a "family" of resources: 32x32
+# (ICN#: black and white plus the mask; icl4: 16 colors; icl8: 256 colors)
+# and 16x16 for small views (ics#, ics4, ics8). The PNGs in icons/ are
+# drawn by hand for each size and depth, so each one becomes one resource.
+# png2rez (third_party/png2rez submodule) is a program for this computer:
+# its CMake module builds it first, as a separate project. Each converted
+# file goes into this build directory, where Rez runs, and app.r reads it
+# by name ("app-icl8.bin" and so on).
 
+if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/png2rez/cmake/png2rez.cmake)
+    message(FATAL_ERROR "third_party/png2rez is missing: the git submodules "
+        "are not checked out. Run: git submodule update --init --recursive")
+endif()
+include(third_party/png2rez/cmake/png2rez.cmake)
+
+png2rez_convert(INPUT icons/app-32px-1bit.png NAME app TYPES ICN  OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/app-32px-4bit.png NAME app TYPES icl4 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/app-32px-8bit.png NAME app TYPES icl8 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/app-16px-1bit.png NAME app TYPES ics  OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/app-16px-4bit.png NAME app TYPES ics4 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/app-16px-8bit.png NAME app TYPES ics8 OUTPUTS ICON_FILES)
+
+# ---------------------------------------------------------------------------
+
+# CREATOR is the application's signature: a four-character code that ties
+# the application to its icons (the 'BNDL' resource in app.r uses the same
+# code) and to the documents it creates.
 add_application(${APP_TARGET}
+    CREATOR "PiSC"
     app.c
     prefs.c
     fetch.c
@@ -104,8 +134,11 @@ set_target_properties(${APP_TARGET} PROPERTIES LINK_FLAGS "-Wl,-gc-sections")
 # Retro68's add_application only makes the compiled resources depend on
 # app.r itself. app.r also #includes constants.r, so add that
 # dependency: editing constants.r then recompiles the resources too.
-# (The C files' #includes are tracked by CMake automatically.)
+# The same goes for the converted icons: they must exist before Rez runs
+# (Rez crashes on a missing $$read file), and a changed PNG must rebuild
+# the resources. (The C files' #includes are tracked by CMake
+# automatically.)
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/app.r.rsrc.bin
-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/constants.r
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/constants.r ${ICON_FILES}
     APPEND)
