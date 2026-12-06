@@ -20,6 +20,9 @@ the `vers` resources in `app.r`.
   application and the Control Strip module, and the same as a Disk Copy
   4.2 image, `PiSCSI Client.img` (and `PiSCSI Client.img.bin`, in
   MacBinary, with Disk Copy's type and creator).
+- A read-me on the disk images, "README for PiSCSI", which opens in
+  SimpleText: what the application and the module are, how to install
+  them and get started.
 
 ### Changed
 

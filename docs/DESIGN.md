@@ -79,6 +79,8 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `third_party/png2rez/` | png2rez (GPL-3.0-or-later, a build tool only), a git submodule pinned to commit 67f0fa9: converts the icon PNGs into resources. |
 | `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protocol code with nanopb into `build/generated/`, and converts the icons with png2rez. |
 | `cmake/DiskImage.cmake` | `add_disk_image`: a disk image with several Mac files (MacBinary), as a raw `.dsk` sized to fit as Rez does, or as a Disk Copy 4.2 image; made with Retro68's hfsutils. Used for `PiSCSI Client.dsk` and `.img`; written to be contributed to Retro68 (ADR-0024, ADR-0025). |
+| `cmake/SimpleTextFile.cmake` | `add_simpletext_file`: a text file from the source tree as a SimpleText document (`TEXT`/`ttxt`, CR line endings) in MacBinary, written by Rez. Used for the read-me; written to be contributed to Retro68 (ADR-0026). |
+| `docs/README for PiSCSI.txt` | The read-me on the disk image (ASCII, one paragraph per line). |
 | `tools/dsk2img/` | A small C program for the development machine: converts a raw floppy-sized `.dsk` into a Disk Copy 4.2 image. Built by DiskImage.cmake (ADR-0025). |
 | `tests/` | Host tests of the protocol code against Google's Protobuf library (`tests/run.sh`). See [TESTING.md](TESTING.md). |
 | `docs/` | This document, the [decision records](adr/README.md) and the [test checklist](TESTING.md). |
@@ -246,6 +248,7 @@ was chosen and why, and the consequences. In short:
 | [0023](adr/0023-check-the-device-at-insert-and-control-strip-menu.md) | Check the device when inserting (reload, then warn if it has a medium); the module's menu of devices and images | Watching the mounted volumes (ADR-0021); reloading whenever the menu opens |
 | [0024](adr/0024-disk-image-module-for-retro68.md) | One disk image with both files, by `add_disk_image` (cmake/DiskImage.cmake, hfsutils), to be contributed to Retro68 | A custom command in CMakeLists.txt; a Rez option or a libhfs tool |
 | [0025](adr/0025-disk-copy-image.md) | The disk image also as a Disk Copy 4.2 file (`dsk2img`, a C tool for the development machine) and its MacBinary copy (Rez), for Disk Copy on the Mac | Disk Copy 6 (NDIF); CMake or Python for the checksum; `hattrib` by hand; AppleSingle/AppleDouble |
+| [0026](adr/0026-readme-as-simpletext-document.md) | A read-me on the disk image: `docs/README for PiSCSI.txt` made into a SimpleText document by `add_simpletext_file` (cmake/SimpleTextFile.cmake, Rez), ASCII only | `.txt` files in `add_disk_image`; a Rez option; a C tool; `hcopy -t`; UTF-8 to MacRoman |
 
 ---
 
@@ -339,6 +342,11 @@ author: version 0.9, then 0.95, in December 2026.
     the same as a Disk Copy 4.2 image, converted by tools/dsk2img, and
     `PiSCSI Client.img.bin` that image in MacBinary (written by Rez),
     which keeps Disk Copy's type and creator (ADR-0025).
+31. **A read-me on the disk:** "README for PiSCSI", a SimpleText
+    document made from `docs/README for PiSCSI.txt` by
+    cmake/SimpleTextFile.cmake (`add_simpletext_file`): line endings
+    converted to CR, then Rez writes MacBinary with type `TEXT` and
+    creator `ttxt`. Also meant for Retro68 (ADR-0026).
 
 ---
 
@@ -347,7 +355,7 @@ author: version 0.9, then 0.95, in December 2026.
 | Tool | Version / details | Used for |
 |---|---|---|
 | Retro68 | GCC 16.1.0 for m68k-apple-macos, Rez, Universal Interfaces 3.4 | Compiling, linking and building resources |
-| hfsutils | built with Retro68 (`hformat`, `hmount`, `hcopy`, `humount`) | Making `PiSCSI Client.dsk`, one disk image with the application and the module |
+| hfsutils | built with Retro68 (`hformat`, `hmount`, `hcopy`, `humount`) | Making `PiSCSI Client.dsk`, one disk image with the application, the module and the read-me |
 | CMake | Retro68 toolchain file | The build |
 | Open Transport libraries | `OpenTransport`, `OpenTransportApp`, `OpenTptInet` (68K) | Networking |
 | nanopb | 0.4.9.3 | Protobuf encoding and decoding |

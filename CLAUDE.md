@@ -66,6 +66,10 @@ check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
   `RETRO68_RELOCATE()` first on every call, resources only at
   `sdevInitModule`, and never wait inside it (`AESend` with
   `kAENoReply`).
+- **The read-me on the disk** is `docs/README for PiSCSI.txt`, made into
+  a SimpleText document by cmake/SimpleTextFile.cmake (ADR-0026): ASCII
+  only (the build stops otherwise), one paragraph per line, at most
+  32,767 characters. Keep it in step with user-visible changes.
 - Comments explain the classic Toolbox for a learner; keep that style.
 
 ## Keeping the documents current

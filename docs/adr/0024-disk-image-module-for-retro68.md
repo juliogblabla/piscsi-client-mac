@@ -119,4 +119,6 @@ Tests and measurements on the development machine:
 - Bad: images over 800 KB (files larger than about 780 KB in all) have
   not been tried yet.
 - The module also writes Disk Copy images: see
-  [ADR-0025](0025-disk-copy-image.md).
+  [ADR-0025](0025-disk-copy-image.md). A read-me made by a sibling
+  module goes on the image too: see
+  [ADR-0026](0026-readme-as-simpletext-document.md).

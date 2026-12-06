@@ -92,12 +92,16 @@ Before a release, go through this list with a fresh build.
 Copy "PiSCSI Strip" (from `PiSCSI Client.dsk` or `PiSCSI Strip.dsk`) into
 the System Folder's "Control Strip Modules" folder and restart.
 
-- [ ] `PiSCSI Client.dsk` mounts as "PiSCSI" and shows both files, each
+- [ ] `PiSCSI Client.dsk` mounts as "PiSCSI" and shows the three files, each
       with its icon; the application runs from it.
 - [ ] `PiSCSI Client.img.bin`, decoded on the Mac (or copied with
       `hcopy -m`), is a Disk Copy document with no `hattrib` step; it
-      opens in Disk Copy, mounts as "PiSCSI" with both files, and Disk
+      opens in Disk Copy, mounts as "PiSCSI" with the three files, and Disk
       Copy reports no checksum error.
+- [ ] "README for PiSCSI" on the image has SimpleText's document icon
+      and opens in SimpleText by double-click; the lines are separate
+      (no boxes for line feeds), paragraphs wrap to the window, and
+      nothing is cut off.
 
 - [ ] The module file shows the strip icon in the Finder (by Icon and by
       Small Icon).
