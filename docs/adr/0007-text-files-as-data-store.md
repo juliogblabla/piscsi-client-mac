@@ -1,9 +1,12 @@
 ---
-status: accepted
+status: accepted; creator code superseded by ADR-0020
 date: 2026-12-04 (recorded after the fact; decided earlier during development)
 ---
 
 # ADR-0007: Text files as the data store
+
+> Since [ADR-0020](0020-preferences-files-creator-and-icon.md) the files'
+> creator is PiSCSI's own (`PiSC`), for their icon; they are still `TEXT`.
 
 ## Context and problem
 

@@ -49,8 +49,14 @@ Before a release, go through this list with a fresh build.
 - [ ] Stop (button, Esc, ⌘.) during the lookup, the connect and the
       transfer: stops at once (or after "Stopping…" during an open), and no
       partial files are left.
-- [ ] "PiSCSI Devices" and "PiSCSI Images" open in SimpleText and match
-      `scsictl -l` and `scsictl -e`.
+- [ ] "PiSCSI Devices" and "PiSCSI Images" open in SimpleText (File >
+      Open) and match `scsictl -l` and `scsictl -e`.
+- [ ] The three files in the Preferences folder show the preferences
+      icon (by Icon and by Small Icon, at every screen depth), also when
+      they were created by version 0.9 (they get it at the next Reload or
+      Save); Get Info shows creator PiSCSI. Also with the app on another
+      disk than the System Folder.
+- [ ] Double-clicking one launches PiSCSI (which ignores it).
 
 ### Insert Image
 

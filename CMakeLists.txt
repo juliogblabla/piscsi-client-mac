@@ -85,11 +85,19 @@ png2rez_convert(INPUT icons/app-16px-1bit.png NAME app TYPES ics  OUTPUTS ICON_F
 png2rez_convert(INPUT icons/app-16px-4bit.png NAME app TYPES ics4 OUTPUTS ICON_FILES)
 png2rez_convert(INPUT icons/app-16px-8bit.png NAME app TYPES ics8 OUTPUTS ICON_FILES)
 
+# The preferences files' icon (ADR-0020), the same way.
+png2rez_convert(INPUT icons/prefs-32px-1bit.png NAME prefs TYPES ICN  OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/prefs-32px-4bit.png NAME prefs TYPES icl4 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/prefs-32px-8bit.png NAME prefs TYPES icl8 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/prefs-16px-1bit.png NAME prefs TYPES ics  OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/prefs-16px-4bit.png NAME prefs TYPES ics4 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/prefs-16px-8bit.png NAME prefs TYPES ics8 OUTPUTS ICON_FILES)
+
 # ---------------------------------------------------------------------------
 
 # CREATOR is the application's signature: a four-character code that ties
 # the application to its icons (the 'BNDL' resource in app.r uses the same
-# code) and to the documents it creates.
+# code) and to the documents it creates (kAppCreator in constants.r).
 add_application(${APP_TARGET}
     CREATOR "PiSC"
     app.c

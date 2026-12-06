@@ -65,7 +65,7 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `pstr.c/.h` | Small string helpers (Pascal and C strings), setting long dialog texts, the error alert. |
 | `constants.r` | Resource IDs and dialog item numbers, shared by the Rez and C sources. |
 | `app.r` | All resources: menus, dialogs, alerts, the pop-up control, `vers`, `SIZE`, the icon family and the Finder's `BNDL`/`FREF`. |
-| `icons/` | The application icon as PNG files, one per size and depth, converted by png2rez during the build. |
+| `icons/` | The application and preferences icons as PNG files, one per size and depth, converted by png2rez during the build. |
 | `proto/` | Our nanopb options for PiSCSI's `piscsi_interface.proto`. |
 | `third_party/piscsi/` | PiSCSI, a git submodule pinned to commit 485298f, for its `proto/piscsi_interface.proto`. |
 | `third_party/nanopb/` | nanopb 0.4.9.3 (zlib license), a git submodule pinned to the `nanopb-0.4.9.3` tag. |
@@ -165,8 +165,9 @@ Transport needs a 68030 or later). It was tested in QEMU.
 
 ### 2.5 Files in the Preferences folder
 
-All are text files (type `TEXT`, creator `ttxt`, so they open in
-SimpleText), lines end with CR, fields are separated by one space, and the
+All are text files (type `TEXT`, creator `PiSC`: the Finder shows
+PiSCSI's preferences icon, and SimpleText opens them with File > Open;
+ADR-0020), lines end with CR, fields are separated by one space, and the
 free-form field (a name) is always last so it may contain spaces.
 
 | File | Written by | Lines |
@@ -225,6 +226,7 @@ was chosen and why, and the consequences. In short:
 | [0017](adr/0017-piscsi-proto-from-submodule.md) | PiSCSI (for its .proto) as a git submodule | A copy with a provenance README and update script; sparse checkout |
 | [0018](adr/0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build (custom command) | Checked-in code with a regenerate target; nanopb's CMake module |
 | [0019](adr/0019-application-icons-with-png2rez.md) | Application icons from PNGs, converted by png2rez (submodule) during the build; creator `PiSC` | Icons drawn in ResEdit kept as hex; PNGs converted once and checked in |
+| [0020](adr/0020-preferences-files-creator-and-icon.md) | Preferences files: type `TEXT`, creator `PiSC`, own icon via `FREF` | Type `'pref'` or a private type; keep `ttxt`; a custom icon in each file |
 
 ---
 
@@ -287,6 +289,9 @@ author, ending with version 0.9 in December 2026.
     (ADR-0019).
 23. **Icon in the About box,** drawn with `PlotIconID` in a user item;
     the About box became a modal dialog instead of an alert (ADR-0014).
+24. **Preferences files' icon:** the three files get creator `PiSC`
+    (existing files are updated) and a second icon family through an
+    `FREF` for `TEXT` (ADR-0020).
 
 ---
 

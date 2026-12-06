@@ -20,7 +20,7 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0004](0004-no-global-menu.md) | No global menu (system extension) for now | deferred |
 | [0005](0005-asynchronous-open-transport.md) | Asynchronous Open Transport driven by the progress dialog | accepted |
 | [0006](0006-protobuf-with-nanopb.md) | Protobuf with nanopb | accepted |
-| [0007](0007-text-files-as-data-store.md) | Text files as the data store | accepted |
+| [0007](0007-text-files-as-data-store.md) | Text files as the data store | accepted; creator superseded by [0020](0020-preferences-files-creator-and-icon.md) |
 | [0008](0008-own-string-helpers.md) | Own small string helpers | accepted |
 | [0009](0009-error-messages.md) | Error messages: own table, sentence first | accepted |
 | [0010](0010-simple-error-alert.md) | Simple fixed-size error alert | accepted |
@@ -33,3 +33,4 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0017](0017-piscsi-proto-from-submodule.md) | PiSCSI's .proto from a git submodule | accepted |
 | [0018](0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build | accepted |
 | [0019](0019-application-icons-with-png2rez.md) | Application icons from PNG files, converted by png2rez | accepted |
+| [0020](0020-preferences-files-creator-and-icon.md) | Preferences files with PiSCSI's creator and their own icon | accepted |

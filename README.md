@@ -123,7 +123,6 @@ emulator; see [docs/TESTING.md](docs/TESTING.md).
 
 Planned improvements:
 
-- Icons for the preference files.
 - A Control Strip module for one-click operation.
 - A Statistics view to monitor the SCSI transfer speed.
 - Find out whether the app can be notified when the Finder ejects a disc,

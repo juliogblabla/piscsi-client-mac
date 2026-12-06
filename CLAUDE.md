@@ -49,7 +49,7 @@ check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
   submodule. Our nanopb options are in `proto/`. Generated code is never
   checked in.
 - **png2rez is a git submodule** (`third_party/png2rez`, ADR-0019), a
-  build tool that converts `icons/*.png` into the icon family. Never edit
+  build tool that converts `icons/*.png` into the icon families. Never edit
   it. Change an icon by editing its PNG (exact size, 32x32 or 16x16; one
   PNG per depth, keep the masks in step); never check in generated icon
   data.

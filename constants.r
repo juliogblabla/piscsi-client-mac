@@ -63,10 +63,20 @@
 #define kInsertList         5       /* user item: the image list */
 #define kInsertMessage      6       /* static text, in the list's place */
 
-/* ---- Finder: application icon (also drawn in the About box) ---- */
+/* ---- Finder: icons ---- */
+/* The application's creator code (signature). It must match CREATOR in
+   CMakeLists.txt and the signature resource's type in app.r. prefs.c
+   gives it to the files it writes, so they get the preferences icon. */
+#define kAppCreator         'PiSC'
+
+/* The application icon (also drawn in the About box) */
 #define kAppIconID          128     /* icon family: 'ICN#' 'icl4' 'icl8'
                                        'ics#' 'ics4' 'ics8' */
 #define kAppFREFID          128     /* 'FREF': the application file */
 #define kAppBNDLID          128     /* 'BNDL' */
+
+/* The preferences files' icon ('TEXT' files with creator kAppCreator) */
+#define kPrefsIconID        129     /* icon family, like kAppIconID */
+#define kPrefsFREFID        129     /* 'FREF': type 'TEXT' */
 
 #endif

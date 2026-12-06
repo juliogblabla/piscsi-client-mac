@@ -13,8 +13,9 @@
 OSErr GetPrefsFolderFileSpec(ConstStr255Param name, Boolean createFolder,
                              FSSpec *spec);
 
-/* Create (if needed) a SimpleText 'TEXT' file, open its data fork for
-   writing and truncate it to zero length. Close it with FSClose. */
+/* Create (if needed) a 'TEXT' file with PiSCSI's creator (an existing
+   file gets that type and creator too), open its data fork for writing
+   and truncate it to zero length. Close it with FSClose. */
 OSErr CreateTextFile(const FSSpec *spec, short *refNum);
 
 /* Read "PiSCSI Prefs" into hostname/port/password (empty strings if a

@@ -6,8 +6,10 @@
  *     Hostname <hostname>
  *     Port <port>              (only if not the default port)
  *     Password <password>      (only if one is set)
- * Files are type 'TEXT', creator 'ttxt', so double-clicking one opens it
- * in SimpleText.
+ * Files are type 'TEXT' with PiSCSI's creator code, kAppCreator
+ * (ADR-0020): the Finder shows them with PiSCSI's preferences icon, and
+ * SimpleText (or any text editor) can still open them with File > Open,
+ * which lists files by type only.
  */
 
 #include "prefs.h"
@@ -17,8 +19,9 @@
 #include <Script.h>
 #include <string.h>
 
+#include "constants.r"     /* kAppCreator, shared with app.r */
+
 #define kPrefsFileName   ((ConstStr255Param)"\pPiSCSI Prefs")
-#define kTextCreator     'ttxt'
 #define kTextType        'TEXT'
 #define kHostnameKey     "Hostname "
 #define kPortKey         "Port "
@@ -45,9 +48,23 @@ OSErr CreateTextFile(const FSSpec *spec, short *refNum)
 {
     OSErr err;
 
-    err = FSpCreate(spec, kTextCreator, kTextType, smSystemScript);
-    if (err != noErr && err != dupFNErr)   /* dupFNErr: already exists */
+    err = FSpCreate(spec, kAppCreator, kTextType, smSystemScript);
+    if (err == dupFNErr) {
+        /* The file already exists. Earlier versions created it with
+           SimpleText's creator ('ttxt'): give it ours, so the Finder shows
+           our icon. The Finder info holds the type and creator; only a
+           cosmetic change, so an error here is ignored. */
+        FInfo info;
+
+        if (FSpGetFInfo(spec, &info) == noErr &&
+            (info.fdCreator != kAppCreator || info.fdType != kTextType)) {
+            info.fdCreator = kAppCreator;
+            info.fdType    = kTextType;
+            FSpSetFInfo(spec, &info);
+        }
+    } else if (err != noErr) {
         return err;
+    }
 
     err = FSpOpenDF(spec, fsRdWrPerm, refNum);
     if (err != noErr)

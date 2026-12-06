@@ -10,11 +10,16 @@ the `vers` resources in `app.r`.
 
 - Application icon (a red panda), in black and white, 16 and 256 colors,
   at both sizes; the application's creator code is now `PiSC`.
+- Icon for the files in the Preferences folder.
 
 ### Changed
 
 - About box: png2rez added to the open-source projects in the credits.
 - About box: shows the application icon in its top left corner.
+- The files in the Preferences folder have PiSCSI's creator code instead
+  of SimpleText's (existing files are updated when next written):
+  double-clicking one opens PiSCSI; open them in SimpleText with
+  File > Open.
 
 ## [0.9] - 2026-12
 

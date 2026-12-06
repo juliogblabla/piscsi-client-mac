@@ -322,28 +322,45 @@ data 'ics#' (kAppIconID, purgeable) { $$read("app-ics.bin") };
 data 'ics4' (kAppIconID, purgeable) { $$read("app-ics4.bin") };
 data 'ics8' (kAppIconID, purgeable) { $$read("app-ics8.bin") };
 
+/* The preferences files' icon family (ADR-0020), made the same way. */
+data 'ICN#' (kPrefsIconID, purgeable) { $$read("prefs-ICN.bin") };
+data 'icl4' (kPrefsIconID, purgeable) { $$read("prefs-icl4.bin") };
+data 'icl8' (kPrefsIconID, purgeable) { $$read("prefs-icl8.bin") };
+data 'ics#' (kPrefsIconID, purgeable) { $$read("prefs-ics.bin") };
+data 'ics4' (kPrefsIconID, purgeable) { $$read("prefs-ics4.bin") };
+data 'ics8' (kPrefsIconID, purgeable) { $$read("prefs-ics8.bin") };
+
 /* The signature resource: its type is the application's creator code
- * (CREATOR in CMakeLists.txt), and the Finder shows its string in the
+ * (CREATOR in CMakeLists.txt, kAppCreator in constants.r), and the Finder shows its string in the
  * Get Info window. */
 type 'PiSC' as 'STR ';
 resource 'PiSC' (0, purgeable) {
     "PiSCSI Client for Macintosh"
 };
 
-/* File reference: files of type 'APPL' (this application itself) use
- * local icon 0. */
+/* File references: files of type 'APPL' (this application itself) use
+ * local icon 0. Files of type 'TEXT' with our creator, the files in the
+ * Preferences folder that prefs.c writes, use local icon 1. (An 'FREF'
+ * also tells the Finder that the application accepts files of that type
+ * dropped on its icon.) */
 resource 'FREF' (kAppFREFID, purgeable) {
     'APPL', 0, ""
 };
 
+resource 'FREF' (kPrefsFREFID, purgeable) {
+    'TEXT', 1, ""
+};
+
 /* The bundle ties it together for the Finder: for creator 'PiSC', local
- * icon 0 is the icon family kAppIconID, and local FREF 0 is kAppFREFID.
- * The Finder only reads it when the file's "has bundle" flag is set. */
+ * icon 0 is the icon family kAppIconID and local icon 1 is kPrefsIconID;
+ * local FREFs 0 and 1 are kAppFREFID and kPrefsFREFID. The Finder picks a
+ * file's icon from its creator and type: it finds the application with
+ * that creator, then the 'FREF' for that type in its bundle. */
 resource 'BNDL' (kAppBNDLID, purgeable) {
-    'PiSC', 0,
+    kAppCreator, 0,
     {
-        'ICN#', {0, kAppIconID},
-        'FREF', {0, kAppFREFID}
+        'ICN#', {0, kAppIconID, 1, kPrefsIconID},
+        'FREF', {0, kAppFREFID, 1, kPrefsFREFID}
     }
 };
 
