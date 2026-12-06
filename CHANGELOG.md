@@ -6,6 +6,8 @@ the `vers` resources in `app.r`.
 
 ## [Unreleased]
 
+## [0.95] - 2026-12
+
 ### Added
 
 - Application icon (a red panda), in black and white, 16 and 256 colors,

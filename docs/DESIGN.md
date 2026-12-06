@@ -14,7 +14,7 @@ This document describes how the PiSCSI Client for Macintosh
 The [tools](#5-tools) used, including the AI assistant, are listed at the
 end.
 
-Version described: 0.9 (December 2026).
+Version described: 0.95 (December 2026).
 
 ---
 
@@ -240,7 +240,7 @@ was chosen and why, and the consequences. In short:
 ## 4. Development log
 
 The app grew in small steps, each built and tested in an emulator by the
-author, ending with version 0.9 in December 2026.
+author: version 0.9, then 0.95, in December 2026.
 
 1. **Skeleton ("testmenu").** Apple menu with About ("Hello world!"), File
    menu with Preferences (modal, no title bar, Hostname and Port) and Quit.
@@ -302,6 +302,9 @@ author, ending with version 0.9 in December 2026.
 25. **Reload before Insert Image** when the volumes on SCSI devices
     changed since the last Reload (no eject notification exists in
     classic Mac OS); `DoFetch` reports success (ADR-0021).
+26. **Version 0.95:** the icons, the About box icon, the preferences
+    files' icon and creator, the reload before Insert Image, and the
+    wider Preferences labels.
 
 ---
 

@@ -9,7 +9,7 @@ with a single click, without using a browser. Today it is an ordinary applicatio
 does the same from its File menu; the global menu is planned (see
 [ADR-0004](docs/adr/0004-no-global-menu.md)).
 
-## What it does (version 0.9)
+## What it does (version 0.95)
 
 - **Reload (⌘R):** gets the removable devices and the image files from the
   PiSCSI server.
