@@ -34,3 +34,4 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0018](0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build | accepted |
 | [0019](0019-application-icons-with-png2rez.md) | Application icons from PNG files, converted by png2rez | accepted |
 | [0020](0020-preferences-files-creator-and-icon.md) | Preferences files with PiSCSI's creator and their own icon | accepted |
+| [0021](0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed | accepted |

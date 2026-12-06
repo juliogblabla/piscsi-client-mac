@@ -359,8 +359,8 @@ static void ShowDevice(DialogPtr dlg, InsertState *st)
         CCat(msg, sizeof(msg), " contains \xD2");
         CCat(msg, sizeof(msg), d->image);
         CCat(msg, sizeof(msg), "\xD3. To insert another image, first eject this one: "
-                   "drag its icon to the Trash, then choose Reload from "
-                   "the File menu.\r\rForce Eject removes it without "
+                   "click Cancel, drag its icon to the Trash, and choose "
+                   "Insert Image again.\r\rForce Eject removes it without "
                    "asking the Mac. Use it only if the disk is not in use.");
         SetControlTitle(button, (ConstStr255Param)"\pForce Eject");
         EnableButton(dlg, true);

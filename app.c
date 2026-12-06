@@ -34,6 +34,7 @@
 #include "constants.r"     /* resource IDs, shared with app.r */
 #include "fetch.h"
 #include "insert.h"
+#include "volumes.h"
 
 static Boolean gQuit = false;
 
@@ -255,6 +256,37 @@ static void DoPreferences(void)
 
 /* ------------------------------------------------------------------ */
 
+/* File > Reload. The SCSI volumes are listed before reloading: after a
+   successful Reload the files match them, so Insert Image need not
+   reload again until they change. */
+static void DoReload(void)
+{
+    ScsiVolumeList volumes;
+
+    ListScsiVolumes(&volumes);
+    if (DoFetch())
+        RememberScsiVolumes(&volumes);
+}
+
+/* File > Insert Image. If the volumes mounted on SCSI devices changed
+   since the last successful Reload (always true the first time after
+   launch), the files may be out of date: the Finder may have ejected a
+   CD from PiSCSI's drive, which PiSCSI then removed, or a new CD may
+   have been mounted. Reload first, and show the dialog only if that
+   worked (ADR-0021; how volumes are recognized as SCSI: volumes.c). */
+static void DoInsertCommand(void)
+{
+    ScsiVolumeList volumes;
+
+    ListScsiVolumes(&volumes);
+    if (ScsiVolumesChanged(&volumes)) {
+        if (!DoFetch())
+            return;             /* failed (alert shown) or stopped */
+        RememberScsiVolumes(&volumes);
+    }
+    DoInsertImage();
+}
+
 static void DoMenuCommand(long menuResult)
 {
     short menuID = HiWord(menuResult);
@@ -276,9 +308,9 @@ static void DoMenuCommand(long menuResult)
         if (item == kFilePrefs)
             DoPreferences();
         else if (item == kFileReload)
-            DoFetch();
+            DoReload();
         else if (item == kFileInsert)
-            DoInsertImage();
+            DoInsertCommand();
         else if (item == kFileQuit)
             gQuit = true;
         break;

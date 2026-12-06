@@ -9,8 +9,9 @@
 
 #include <MacTypes.h>
 
-/* Run the fetch with a progress dialog. Errors are reported in an alert. */
-void DoFetch(void);
+/* Run the fetch with a progress dialog. Errors are reported in an alert.
+   Returns true if it completed, false if it failed or was stopped. */
+Boolean DoFetch(void);
 
 /* Insert the image file into the removable device id:unit, then reload
    (as DoFetch). The server must know the file (a name from "PiSCSI

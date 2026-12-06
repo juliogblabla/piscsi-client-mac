@@ -1044,8 +1044,8 @@ static pascal Boolean FetchFilter(DialogPtr dlg, EventRecord *event,
 /* Make the requests (count of them, at most kMaxRequests) with a progress
    dialog. file, if not NULL, is copied into the state and becomes the
    file of every request that has a device. */
-static void RunRequests(const PiscsiRequest *requests, short count,
-                        ConstStr255Param file)
+static Boolean RunRequests(const PiscsiRequest *requests, short count,
+                           ConstStr255Param file)
 {
     static ModalFilterUPP filterUPP = NULL;
     static UserItemUPP    drawBarUPP = NULL;
@@ -1054,6 +1054,7 @@ static void RunRequests(const PiscsiRequest *requests, short count,
     short       itemHit, type, i;
     Handle      h;
     Rect        box;
+    Boolean     done;
 
     if (filterUPP == NULL) {
         filterUPP    = NewModalFilterUPP(FetchFilter);
@@ -1065,7 +1066,7 @@ static void RunRequests(const PiscsiRequest *requests, short count,
     st = (FetchState *)NewPtrClear(sizeof(FetchState));
     if (st == NULL) {
         SysBeep(10);
-        return;
+        return false;
     }
     st->step = kStepCheckOT;
     st->ep = kOTInvalidEndpointRef;
@@ -1086,7 +1087,7 @@ static void RunRequests(const PiscsiRequest *requests, short count,
     if (dlg == NULL) {
         DisposePtr((Ptr)st);
         SysBeep(10);
-        return;
+        return false;
     }
     SetWRefCon(dlg, (long)st);
 
@@ -1119,12 +1120,14 @@ static void RunRequests(const PiscsiRequest *requests, short count,
         ShowErrorAlert(st->errorMsg);
     }
 
+    done = (st->step == kStepDone);
     DisposePtr((Ptr)st);
+    return done;
 }
 
-void DoFetch(void)
+Boolean DoFetch(void)
 {
-    RunRequests(kReloadRequests, kReloadCount, NULL);
+    return RunRequests(kReloadRequests, kReloadCount, NULL);
 }
 
 /* The operation on one device, then Reload. */
@@ -1143,7 +1146,7 @@ static void RunDeviceCommand(piscsi_interface_PbOperation operation,
     requests[0].sending = sending;
     requests[0].what = "a reply";
     BlockMoveData(kReloadRequests, &requests[1], sizeof(kReloadRequests));
-    RunRequests(requests, 1 + kReloadCount, file);
+    (void)RunRequests(requests, 1 + kReloadCount, file);
 }
 
 void FetchInsertImage(short id, short unit, ConstStr255Param file)

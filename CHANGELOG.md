@@ -11,6 +11,10 @@ the `vers` resources in `app.r`.
 - Application icon (a red panda), in black and white, 16 and 256 colors,
   at both sizes; the application's creator code is now `PiSC`.
 - Icon for the files in the Preferences folder.
+- Insert Image… reloads first when the volumes mounted on SCSI devices
+  changed since the last Reload (for example after ejecting a CD in the
+  Finder), and the first time after launch, so the dialog shows the
+  drives as they are.
 
 ### Changed
 

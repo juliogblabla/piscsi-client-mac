@@ -61,8 +61,21 @@ Before a release, go through this list with a fresh build.
 
 ### Insert Image
 
-- [ ] Before any Reload: the "load first" alert, every time (also the
-      second time in a row).
+- [ ] First Insert Image after launch: reloads (progress dialog), then
+      the dialog. Choosing it again right away: no Reload.
+- [ ] Server unreachable: the first Insert Image shows the error alert
+      and no dialog; once the server is back, it reloads and shows it.
+      Stopping the Reload also shows no dialog.
+- [ ] After Reload (⌘R), Insert Image opens without reloading.
+- [ ] Eject the PiSCSI CD in the Finder (drag to the Trash), then Insert
+      Image: it reloads, and the drive is shown empty (no Force Eject
+      message).
+- [ ] The same with Special > Eject Disk (⌘E), which may leave a dimmed
+      icon: it reloads too.
+- [ ] After an Insert, once the Mac has mounted the CD: the next Insert
+      Image reloads once, then not again.
+- [ ] Mounting or ejecting a floppy disk (or a file server volume): no
+      Reload.
 - [ ] No removable devices: the matching alert.
 - [ ] The pop-up lists the removable devices; it starts on an empty drive.
 - [ ] The list shows only images of the device's type; switching devices

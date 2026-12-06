@@ -16,6 +16,8 @@ does the same from its File menu; the global menu is planned (see
 - **Insert Image… (⌘I):** pick a removable device (such as the emulated
   CD-ROM drive) and an image of the same type, and insert it. If the drive
   already has a disc, eject it on the Mac first, or use **Force Eject**.
+  When a disc was ejected or mounted on the Mac since the last Reload, it
+  reloads first.
 - **Preferences… (⌘,):** the PiSCSI host name or IP address, the port
   (default 6868) and the password, if the server needs one.
 
@@ -125,8 +127,6 @@ Planned improvements:
 
 - A Control Strip module for one-click operation.
 - A Statistics view to monitor the SCSI transfer speed.
-- Find out whether the app can be notified when the Finder ejects a disc,
-  so it can reload the PiSCSI information automatically.
 
 ## Credits
 

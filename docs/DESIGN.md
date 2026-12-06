@@ -35,7 +35,9 @@ What it does:
 - **File > Insert Image… (⌘I):** shows a dialog to pick a removable device
   and an image of the same type, and asks PiSCSI to insert it. If the drive
   already has a medium, it asks you to eject it on the Mac, and offers
-  **Force Eject**. Afterwards it reloads.
+  **Force Eject**. Afterwards it reloads. It reloads first, too, when the
+  volumes mounted on SCSI devices changed since the last Reload (for
+  example after the Finder ejected a CD), and the first time after launch.
 - **File > Preferences… (⌘,):** the server's host name or IP address, its
   port (default 6868, or a custom one) and an optional password.
 - **About PiSCSI…:** the application icon, the version (from the `vers`
@@ -62,6 +64,7 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `fetch.c/.h` | Talking to the server: an asynchronous Open Transport state machine run from a progress dialog. Runs a list of requests (Reload, or Insert/Eject followed by Reload). |
 | `piscsi.c/.h` | The PiSCSI protocol without networking: building request frames and decoding results (with nanopb) into the text files. |
 | `insert.c/.h` | The Insert Image dialog: device pop-up menu, image list, eject message. |
+| `volumes.c/.h` | The list of mounted volumes on SCSI devices, compared before Insert Image to decide whether to reload first. |
 | `pstr.c/.h` | Small string helpers (Pascal and C strings), setting long dialog texts, the error alert. |
 | `constants.r` | Resource IDs and dialog item numbers, shared by the Rez and C sources. |
 | `app.r` | All resources: menus, dialogs, alerts, the pop-up control, `vers`, `SIZE`, the icon family and the Finder's `BNDL`/`FREF`. |
@@ -101,7 +104,10 @@ Transport needs a 68030 or later). It was tested in QEMU.
   `DEFAULT_IMAGE_FILES_INFO`. Each response is decoded straight into a text
   file, one line per item, without keeping the list in memory.
 - **Insert Image** doesn't talk to the server to show its dialog: it reads
-  the two files the last Reload wrote. On Insert it calls fetch.c, which runs
+  the two files the last Reload wrote. Before that, volumes.c compares the
+  volumes mounted on SCSI devices with those of the last successful Reload;
+  if they changed (or on the first use after launch), it reloads first
+  (ADR-0021). On Insert it calls fetch.c, which runs
   `INSERT` (or `EJECT`) and then the two Reload requests in the same progress
   dialog, so the files are up to date afterwards.
 - The text files are the app's only "model". That keeps the program simple,
@@ -227,6 +233,7 @@ was chosen and why, and the consequences. In short:
 | [0018](adr/0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build (custom command) | Checked-in code with a regenerate target; nanopb's CMake module |
 | [0019](adr/0019-application-icons-with-png2rez.md) | Application icons from PNGs, converted by png2rez (submodule) during the build; creator `PiSC` | Icons drawn in ResEdit kept as hex; PNGs converted once and checked in |
 | [0020](adr/0020-preferences-files-creator-and-icon.md) | Preferences files: type `TEXT`, creator `PiSC`, own icon via `FREF` | Type `'pref'` or a private type; keep `ttxt`; a custom icon in each file |
+| [0021](adr/0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed (driver reference numbers -33 to -40) | Background volume watch with a silent Reload; periodic server polling; always reload; trap patches |
 
 ---
 
@@ -292,6 +299,9 @@ author, ending with version 0.9 in December 2026.
 24. **Preferences files' icon:** the three files get creator `PiSC`
     (existing files are updated) and a second icon family through an
     `FREF` for `TEXT` (ADR-0020).
+25. **Reload before Insert Image** when the volumes on SCSI devices
+    changed since the last Reload (no eject notification exists in
+    classic Mac OS); `DoFetch` reports success (ADR-0021).
 
 ---
 
