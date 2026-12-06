@@ -66,6 +66,17 @@ handler records the request and calls `SetFrontProcess` for PiSCSI; the
 event loop runs the request once PiSCSI is in front, then gives the front
 back. The module sends with `kAENoReply | kAECanInteract` only.
 
+Changed on 2026-12-06: when the module had to start PiSCSI, the front
+was not given back. `LaunchApplication` makes the new application the
+front process unless `launchDontSwitch` is set (Inside Macintosh:
+Processes, "Launching Applications"), so PiSCSI's handler found itself
+in front and recorded itself as the application to return to. The
+module now launches with `launchDontSwitch`: PiSCSI starts in the
+background, and its handler brings it forward and back as when it was
+already running. Tested by the author in QEMU on 2026-12-06: Reload
+and Insert from the module, with PiSCSI not running and the Finder in
+front, end with the Finder in front again.
+
 The full design (devices and images in the menu, the Insert event, and
 how out-of-date data is handled) is in
 [ADR-0023](0023-check-the-device-at-insert-and-control-strip-menu.md).

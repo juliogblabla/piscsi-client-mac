@@ -118,8 +118,9 @@ the System Folder's "Control Strip Modules" folder and restart.
       the front by itself (no blinking icon in the Application menu),
       checks, inserts, then the previous application is in front again.
       On a drive with a disc: the warning.
-- [ ] Choosing an image with PiSCSI not running: PiSCSI starts, then
-      inserts.
+- [ ] Choosing an image with PiSCSI not running, with the Finder in
+      front: PiSCSI starts, comes to the front, inserts, then the Finder
+      is in front again (PiSCSI keeps running in the background).
 - [ ] Quit the application that was in front when the module was first
       used, then use the module again (its memory is in the system heap).
 - [ ] Reload with PiSCSI running in the background: PiSCSI comes to the
@@ -127,7 +128,9 @@ the System Folder's "Control Strip Modules" folder and restart.
       application is in front again.
 - [ ] Reload with PiSCSI running in front, and with a PiSCSI dialog open
       (the Reload waits until the dialog is closed).
-- [ ] Reload with PiSCSI not running: PiSCSI starts and reloads.
+- [ ] Reload with PiSCSI not running, with the Finder in front: PiSCSI
+      starts, comes to the front, reloads, then the Finder is in front
+      again.
 - [ ] Reload with no PiSCSI application on any disk: a beep.
 - [ ] PiSCSI quits normally when choosing Shut Down or Restart in the
       Finder (the quit Apple event).

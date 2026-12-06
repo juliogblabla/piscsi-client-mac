@@ -11,7 +11,8 @@ the `vers` resources in `app.r`.
 - Control Strip module "PiSCSI Strip": PiSCSI's icon in the Control
   Strip. Its menu lists the removable devices (choose one; the choice is
   kept across restarts), that device's images (choose one to insert it)
-  and Reload. The application does the work, and is started if needed.
+  and Reload. The application does the work, and is started if needed;
+  then the application that was in front is in front again.
 - The application handles Apple events: the four required ones (so it
   quits properly at shutdown) and the module's Reload and Insert.
 - Insert Image…: a Force Eject button at the bottom left, enabled when

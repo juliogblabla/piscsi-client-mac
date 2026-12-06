@@ -140,7 +140,14 @@ static OSErr LaunchWithEvent(const AppleEvent *event)
     launch.launchBlockID = extendedBlock;
     launch.launchEPBLength = extendedBlockLen;
     launch.launchFileFlags = 0;
-    launch.launchControlFlags = launchContinue | launchNoFileFlags;
+    /* launchDontSwitch: start PiSCSI in the background, leaving the
+       current application in front. Otherwise the launch makes PiSCSI
+       the front process before its event handler runs, the handler
+       records PiSCSI itself as the application to give the front back
+       to, and the user is left in PiSCSI. This way a launch goes through
+       the same path as a running PiSCSI (see RequestFront in app.c). */
+    launch.launchControlFlags = launchContinue | launchNoFileFlags |
+                                launchDontSwitch;
     launch.launchAppSpec = &app;
     launch.launchAppParameters = (AppParametersPtr)*params.dataHandle;
     err = LaunchApplication(&launch);
