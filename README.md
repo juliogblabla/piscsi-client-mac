@@ -39,7 +39,7 @@ Taken in QEMU, running System 7.5.3.
 
 **About box:**
 
-![The About box, with the version, copyright, project page and credits](docs/images/screenshot-about.png)
+![The About box, with the PiSCSI icon, version 0.95, copyright, project page and credits](docs/images/screenshot-about.png)
 
 ## Requirements
 
