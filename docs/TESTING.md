@@ -94,6 +94,10 @@ the System Folder's "Control Strip Modules" folder and restart.
 
 - [ ] `PiSCSI Client.dsk` mounts as "PiSCSI" and shows both files, each
       with its icon; the application runs from it.
+- [ ] `PiSCSI Client.img.bin`, decoded on the Mac (or copied with
+      `hcopy -m`), is a Disk Copy document with no `hattrib` step; it
+      opens in Disk Copy, mounts as "PiSCSI" with both files, and Disk
+      Copy reports no checksum error.
 
 - [ ] The module file shows the strip icon in the Finder (by Icon and by
       Small Icon).

@@ -205,11 +205,20 @@ add_custom_command(
 add_custom_target(PiSCSIStrip_sdev ALL DEPENDS "PiSCSI Strip.dsk")
 
 # ---------------------------------------------------------------------------
-# One disk image with both: "PiSCSI Client.dsk" (cmake/DiskImage.cmake)
+# One disk image with both: "PiSCSI Client.dsk" and ".img"
+# (cmake/DiskImage.cmake)
 
 include(cmake/DiskImage.cmake)
 add_disk_image(PiSCSIClient_dsk
     OUTPUT  "PiSCSI Client.dsk"
     VOLUME  PiSCSI
     FILES   "${APP_TARGET}.bin" "PiSCSI Strip.bin"
+    DEPENDS ${APP_TARGET}_APPL PiSCSIStrip_sdev)
+
+# The same, as a Disk Copy 4.2 image, for Disk Copy on the Mac.
+add_disk_image(PiSCSIClient_img
+    OUTPUT  "PiSCSI Client.img"
+    VOLUME  PiSCSI
+    FILES   "${APP_TARGET}.bin" "PiSCSI Strip.bin"
+    FORMAT  diskcopy42
     DEPENDS ${APP_TARGET}_APPL PiSCSIStrip_sdev)

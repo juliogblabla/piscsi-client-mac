@@ -24,11 +24,18 @@ is to contribute it to Retro68, and then remove it from this project.
 
 ## Considered options
 
+Where the code lives:
+
 - **A self-contained CMake module, `cmake/DiskImage.cmake`, with an
   `add_disk_image` function that runs hfsutils**
 - A custom command written straight into CMakeLists.txt (the first
   version)
 - A new option for Rez, or a small C++ tool using libhfs, inside Retro68
+
+How big the image is:
+
+- **Computed at build time, as Rez computes it**
+- Always 800 KB (the first version)
 
 ## Decision
 
@@ -51,6 +58,52 @@ be contributed as it is.
 - It needs CMake 3.14 (`file(SIZE)`): the project's minimum is raised to
   3.14.
 
+Why not the others:
+
+- **A custom command in CMakeLists.txt** worked, but mixed a general
+  tool into this project's build and couldn't be reused or contributed
+  without being cut out first.
+- **A Rez option or a C++ tool in Retro68** would be the most natural
+  home, but needs a change to Retro68 before this project can use it.
+  The module can be used today, and the C++ route stays open upstream.
+- **A fixed 800 KB** fails as soon as the files grow past about 780 KB;
+  sizing like Rez costs a few lines and matches what Retro68 users
+  already get from Rez.
+
+## Evidence consulted
+
+Retro68, at commit a4a389c (2026-11-10), in `~/Retro68`:
+
+- `cmake/add_application.cmake`, lines 93-101: the application's `.dsk`
+  comes from Rez's `--cc "${name}.dsk"`; the CMake module doesn't write
+  it.
+- `ResourceFiles/ResourceFile.cc`, lines 176-181: Rez picks the output
+  format from the extension (`.bin` MacBinary, `.dsk` disk image, `.as`
+  AppleSingle). Lines 541-567: the disk image writer sizes the image
+  (contents + 20 KB, rounded up to a multiple of 800 KB), then
+  `hfs_format`, `hfs_create` of the one file, writes both forks,
+  `hfs_umount`. The volume and file are both named after the `.dsk`.
+- `Samples/SystemExtension/CMakeLists.txt` (lines 55-66) and
+  `Samples/SharedLibrary/CMakeLists.txt` (lines 60-65): the same
+  one-file `--cc` pattern; no sample puts two files on an image.
+- `LaunchAPPL/Client/MiniVMac.cc`, lines 318-413: builds an image with
+  the System and the application for Mini vMac, with libhfs calls in
+  its own code (`hfs_format`, `hfs_create`); not usable from a build.
+- `build-toolchain.bash`, lines 321-323: hfsutils is built with the
+  toolchain (`--enable-devlibs`), into `toolchain/bin` (hformat, hmount,
+  hcopy, hattrib, humount and others).
+
+Tests and measurements on the development machine:
+
+- The module's image, listed with `hls -l`: `PiSCSI` (APPL/PiSC) and
+  `PiSCSI Strip` (sdev/PiSC), with their resource forks.
+- A no-change build leaves the image alone; a change to the application
+  or the module remakes it, after them.
+- hmount writes its state to `$HOME/.hcwd`; a `.hcwd` from the user's own
+  use of hfsutils was found in the home folder, so the module points
+  `HOME` at the build directory instead of touching it.
+- CMake documentation: `file(SIZE)` was added in CMake 3.14.
+
 ## Consequences
 
 - Good: one image with everything; the main CMakeLists.txt only calls a
@@ -65,3 +118,5 @@ be contributed as it is.
   tool) when it is contributed.
 - Bad: images over 800 KB (files larger than about 780 KB in all) have
   not been tried yet.
+- The module also writes Disk Copy images: see
+  [ADR-0025](0025-disk-copy-image.md).

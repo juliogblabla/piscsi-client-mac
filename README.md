@@ -103,7 +103,10 @@ cmake --build build
 ```
 
 The results are in `build/`: `PiSCSI Client.dsk`, a disk image for
-emulators with both the application and the Control Strip module on it;
+emulators with both the application and the Control Strip module on it,
+and the same as `PiSCSI Client.img`, a Disk Copy 4.2 image, also as
+MacBinary, `PiSCSI Client.img.bin`, which keeps the type and creator
+Disk Copy needs (decode it on the Mac);
 the application alone as `PiSCSI.dsk`, `PiSCSI.bin` (MacBinary) and
 `PiSCSI.APPL`; and the module alone as `PiSCSI Strip.dsk` and
 `PiSCSI Strip.bin`.

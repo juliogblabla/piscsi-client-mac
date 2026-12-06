@@ -17,7 +17,9 @@ the `vers` resources in `app.r`.
 - Insert Image…: a Force Eject button at the bottom left, enabled when
   the drive has a disc; it asks first, with a warning.
 - The build also makes `PiSCSI Client.dsk`, one disk image with both the
-  application and the Control Strip module.
+  application and the Control Strip module, and the same as a Disk Copy
+  4.2 image, `PiSCSI Client.img` (and `PiSCSI Client.img.bin`, in
+  MacBinary, with Disk Copy's type and creator).
 
 ### Changed
 
