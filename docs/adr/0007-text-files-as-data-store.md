@@ -64,7 +64,28 @@ program**:
   dialog today; the global menu later).
 - The file formats are now an interface: change them with care, and keep
   the readers in step (document any change here or in a new ADR).
-- To consider when a second reader exists: the files are rewritten in
-  place (emptied, then written), so a reader could catch one half-written.
-  Writing a temporary file and swapping it in (`FSpExchangeFiles`) would
-  avoid that.
+- Readers never see a half-written file (reviewed on 2026-12-05, for a
+  future Control Strip module that reads the files). The files are
+  rewritten in place (emptied, then written), but each one is written
+  completely in one step: `StepWriteFile` in fetch.c (the whole response
+  is already in memory) and `SavePrefs` in prefs.c open, write and close
+  the file without any event call (`WaitNextEvent`, `GetNextEvent`,
+  `EventAvail`, `SystemTask`, `ModalDialog`). Classic Mac OS multitasking
+  is cooperative: other applications, and the Control Strip (which gets
+  clicks and time from event calls), only run when the current
+  application asks for an event. A click during a write is only queued
+  (the mouse driver posts it at interrupt time) and handled after the
+  file is closed. This holds as long as:
+  - writers keep writing each file in one step, never yielding in the
+    middle (for example to update a progress bar while writing in
+    pieces);
+  - readers read the whole file with one synchronous `FSRead` and close
+    it before showing a menu or making event calls (as `ReadWholeFile`
+    in insert.c does);
+  - nobody reads the files at interrupt time, where synchronous File
+    Manager calls aren't allowed anyway.
+  Not covered: a remote Mac reading the files over File Sharing (served
+  in the background) could catch one half-written, and a crash or a
+  failed write leaves the file empty or deleted. Writing a temporary
+  file and swapping it in (`FSpExchangeFiles`) would fix those; not done,
+  because it isn't needed for local readers.

@@ -39,6 +39,12 @@ check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
   255 characters, by decision: ADR-0010). Keep it simple.
 - **Networking** in fetch.c is an asynchronous state machine: a step must
   never block, and the notifier only records completions.
+- **The text files in the Preferences folder are written in one step:**
+  open, write all of it, close, with no event call in between
+  (`WaitNextEvent`, `ModalDialog`, `EventAvail`, ...). Other readers, such
+  as a future Control Strip module, rely on that to never see a
+  half-written file (cooperative multitasking; ADR-0007). Don't split a
+  file's writing across state machine steps.
 - **nanopb is a git submodule** pinned to `nanopb-0.4.9.3` (ADR-0016).
   Never edit files in `third_party/nanopb`; to upgrade, check out a newer
   tag there, regenerate, build and test.
