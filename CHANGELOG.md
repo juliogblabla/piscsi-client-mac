@@ -8,11 +8,25 @@ the `vers` resources in `app.r`.
 
 ### Added
 
-- Control Strip module "PiSCSI Strip" (prototype): PiSCSI's icon in the
-  Control Strip, with a menu whose Reload item asks the application to
-  reload (starting it if needed).
+- Control Strip module "PiSCSI Strip": PiSCSI's icon in the Control
+  Strip. Its menu lists the removable devices (choose one; the choice is
+  kept across restarts), that device's images (choose one to insert it)
+  and Reload. The application does the work, and is started if needed.
 - The application handles Apple events: the four required ones (so it
-  quits properly at shutdown) and the module's Reload.
+  quits properly at shutdown) and the module's Reload and Insert.
+- Insert Image…: a Force Eject button at the bottom left, enabled when
+  the drive has a disc; it asks first, with a warning.
+
+### Changed
+
+- Insert reloads first and checks the drive. If it still has a disc, a
+  warning explains how to eject it in the Finder, and offers Force Eject
+  (then the image is inserted). The dialog always shows the image list.
+
+### Removed
+
+- The comparison of mounted SCSI volumes before Insert Image (0.95):
+  Insert now always checks the drive.
 
 ## [0.95] - 2026-12
 

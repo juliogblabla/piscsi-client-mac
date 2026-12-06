@@ -11,8 +11,8 @@
  *   - Protobuf requests to a PiSCSI server over Open Transport, with a
  *     progress dialog (fetch.c, piscsi.c)
  *   - A dialog with a pop-up menu and a List Manager list (insert.c)
- *   - Apple events: the four required ones, and our own Reload event,
- *     sent by the Control Strip module (strip.c)
+ *   - Apple events: the four required ones, and our own Reload and
+ *     Insert events, sent by the Control Strip module (strip.c)
  *
  * Resources live in app.r.
  */
@@ -38,7 +38,6 @@
 #include "constants.r"     /* resource IDs, shared with app.r */
 #include "fetch.h"
 #include "insert.h"
-#include "volumes.h"
 
 static Boolean gQuit = false;
 
@@ -260,37 +259,6 @@ static void DoPreferences(void)
 
 /* ------------------------------------------------------------------ */
 
-/* File > Reload. The SCSI volumes are listed before reloading: after a
-   successful Reload the files match them, so Insert Image need not
-   reload again until they change. */
-static void DoReload(void)
-{
-    ScsiVolumeList volumes;
-
-    ListScsiVolumes(&volumes);
-    if (DoFetch())
-        RememberScsiVolumes(&volumes);
-}
-
-/* File > Insert Image. If the volumes mounted on SCSI devices changed
-   since the last successful Reload (always true the first time after
-   launch), the files may be out of date: the Finder may have ejected a
-   CD from PiSCSI's drive, which PiSCSI then removed, or a new CD may
-   have been mounted. Reload first, and show the dialog only if that
-   worked (ADR-0021; how volumes are recognized as SCSI: volumes.c). */
-static void DoInsertCommand(void)
-{
-    ScsiVolumeList volumes;
-
-    ListScsiVolumes(&volumes);
-    if (ScsiVolumesChanged(&volumes)) {
-        if (!DoFetch())
-            return;             /* failed (alert shown) or stopped */
-        RememberScsiVolumes(&volumes);
-    }
-    DoInsertImage();
-}
-
 /* ------------------------------------------------------------------ */
 /* Apple events (ADR-0022)                                             */
 /*
@@ -337,32 +305,122 @@ static pascal OSErr HandleQuit(const AppleEvent *event, AppleEvent *reply,
     return noErr;
 }
 
-/* Our Reload event, sent by the Control Strip module when the user
-   chooses Reload in its menu. The Reload needs the progress dialog, and
-   a background application must not show windows: AEInteractWithUser
-   brings this application to the front (the module sent the event with
-   kAECanInteract and kAECanSwitchLayer). Afterwards, the application
-   that was in front gets the front back, so the user stays where they
-   were. */
+/* Our events come from the Control Strip module when the user chooses
+ * an item in its menu. They need dialogs (progress, warnings), and a
+ * background application must not show windows: PiSCSI has to be in
+ * front first.
+ *
+ * AEInteractWithUser, the usual way, brings a background application
+ * straight to the front only if the sender waits for the reply
+ * (kAEWaitReply with kAECanSwitchLayer; Inside Macintosh:
+ * Interapplication Communication, "Interacting With the User"). The
+ * module can't wait (ADR-0022), so AEInteractWithUser would only post a
+ * notification (the blinking icon in the Application menu) and wait
+ * for the user to switch.
+ *
+ * So the handlers just record the request and ask the Process Manager
+ * to bring PiSCSI to the front (SetFrontProcess). The switch happens
+ * when the front application next calls WaitNextEvent; the event loop
+ * runs the request once PiSCSI is in front (RunPendingRequest), then
+ * gives the front back to the application that had it, so the user
+ * stays where they were.
+ */
+typedef enum {
+    kRequestNone,
+    kRequestReload,
+    kRequestInsert
+} RequestKind;
+
+static struct {
+    RequestKind         kind;
+    short               id, unit;       /* Insert: the device... */
+    Str255              image;          /* ...and the image */
+    ProcessSerialNumber previous;       /* in front when it came */
+} gRequest;
+
+static Boolean IsMe(const ProcessSerialNumber *psn)
+{
+    ProcessSerialNumber me;
+    Boolean             same;
+
+    GetCurrentProcess(&me);
+    return SameProcess(psn, &me, &same) == noErr && same;
+}
+
+/* Remember which application is in front, and come to the front. */
+static void RequestFront(void)
+{
+    ProcessSerialNumber me;
+
+    GetFrontProcess(&gRequest.previous);
+    if (!IsMe(&gRequest.previous)) {
+        GetCurrentProcess(&me);
+        SetFrontProcess(&me);
+    }
+}
+
+/* Called by the event loop after each event: run the request, if there
+   is one and PiSCSI is in front. */
+static void RunPendingRequest(void)
+{
+    ProcessSerialNumber front;
+    RequestKind         kind = gRequest.kind;
+
+    if (kind == kRequestNone)
+        return;
+    if (GetFrontProcess(&front) != noErr || !IsMe(&front))
+        return;                         /* not yet: try again later */
+
+    gRequest.kind = kRequestNone;
+    if (kind == kRequestReload)
+        (void)DoFetch();
+    else
+        InsertImage(gRequest.id, gRequest.unit, gRequest.image);
+
+    if (!IsMe(&gRequest.previous))
+        SetFrontProcess(&gRequest.previous);
+}
+
+/* Reload: as File > Reload. */
 static pascal OSErr HandleReload(const AppleEvent *event, AppleEvent *reply,
                                  long refCon)
 {
-    ProcessSerialNumber front, me;
-    Boolean             same;
-    OSErr               err;
-
     (void)event; (void)reply; (void)refCon;
-    GetFrontProcess(&front);
-    GetCurrentProcess(&me);
+    gRequest.kind = kRequestReload;
+    RequestFront();
+    return noErr;
+}
 
-    err = AEInteractWithUser(kAEDefaultTimeout, NULL, NULL);
+/* Insert: the device (SCSI ID and LUN) and the image's name are the
+   event's parameters, chosen in the module's menu. As the Insert
+   button: reload, check that the device is empty, then insert. */
+static pascal OSErr HandleInsert(const AppleEvent *event, AppleEvent *reply,
+                                 long refCon)
+{
+    short    id, unit;
+    Str255   image;
+    DescType type;
+    Size     size;
+    OSErr    err;
+
+    (void)reply; (void)refCon;
+    err = AEGetParamPtr(event, kPiscsiKeyID, typeShortInteger, &type,
+                        &id, sizeof(id), &size);
+    if (err == noErr)
+        err = AEGetParamPtr(event, kPiscsiKeyUnit, typeShortInteger, &type,
+                            &unit, sizeof(unit), &size);
+    if (err == noErr)
+        err = AEGetParamPtr(event, kPiscsiKeyImage, typeChar, &type,
+                            image + 1, 255, &size);
     if (err != noErr)
         return err;
+    image[0] = (unsigned char)(size > 255 ? 255 : size);
 
-    DoReload();
-
-    if (SameProcess(&front, &me, &same) == noErr && !same)
-        SetFrontProcess(&front);
+    gRequest.kind = kRequestInsert;
+    gRequest.id = id;
+    gRequest.unit = unit;
+    BlockMoveData(image, gRequest.image, image[0] + 1);
+    RequestFront();
     return noErr;
 }
 
@@ -378,6 +436,8 @@ static void InstallAppleEventHandlers(void)
                           NewAEEventHandlerUPP(HandleQuit), 0, false);
     AEInstallEventHandler(kPiscsiEventClass, kPiscsiReloadEvent,
                           NewAEEventHandlerUPP(HandleReload), 0, false);
+    AEInstallEventHandler(kPiscsiEventClass, kPiscsiInsertEvent,
+                          NewAEEventHandlerUPP(HandleInsert), 0, false);
 }
 
 static void DoMenuCommand(long menuResult)
@@ -401,9 +461,9 @@ static void DoMenuCommand(long menuResult)
         if (item == kFilePrefs)
             DoPreferences();
         else if (item == kFileReload)
-            DoReload();
+            (void)DoFetch();
         else if (item == kFileInsert)
-            DoInsertCommand();
+            DoInsertImage();
         else if (item == kFileQuit)
             gQuit = true;
         break;
@@ -433,6 +493,9 @@ static void EventLoop(void)
     EventRecord event;
 
     while (!gQuit) {
+        /* A request from the Control Strip module waits here until
+           PiSCSI is in front (see RunPendingRequest). */
+        RunPendingRequest();
         if (!WaitNextEvent(everyEvent, &event, 30, NULL))
             continue;   /* null event: nothing to do */
 
@@ -450,8 +513,8 @@ static void EventLoop(void)
         case kHighLevelEvent:
             /* An Apple event: calls the matching handler above. Only
                here, in the main loop, never inside a dialog: ModalDialog
-               leaves high-level events in the queue, so a Reload from the
-               Control Strip waits until any dialog is closed. */
+               leaves high-level events in the queue, so a request from
+               the Control Strip waits until any dialog is closed. */
             AEProcessAppleEvent(&event);
             break;
         }

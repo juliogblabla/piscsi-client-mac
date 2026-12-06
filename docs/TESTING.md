@@ -61,34 +61,33 @@ Before a release, go through this list with a fresh build.
 
 ### Insert Image
 
-- [ ] First Insert Image after launch: reloads (progress dialog), then
-      the dialog. Choosing it again right away: no Reload.
-- [ ] Server unreachable: the first Insert Image shows the error alert
-      and no dialog; once the server is back, it reloads and shows it.
-      Stopping the Reload also shows no dialog.
-- [ ] After Reload (⌘R), Insert Image opens without reloading.
-- [ ] Eject the PiSCSI CD in the Finder (drag to the Trash), then Insert
-      Image: it reloads, and the drive is shown empty (no Force Eject
-      message).
-- [ ] The same with Special > Eject Disk (⌘E), which may leave a dimmed
-      icon: it reloads too.
-- [ ] After an Insert, once the Mac has mounted the CD: the next Insert
-      Image reloads once, then not again.
-- [ ] Mounting or ejecting a floppy disk (or a file server volume): no
-      Reload.
+- [ ] Insert Image opens at once, with no Reload.
 - [ ] No removable devices: the matching alert.
 - [ ] The pop-up lists the removable devices; it starts on an empty drive.
-- [ ] The list shows only images of the device's type; switching devices
-      updates it.
+- [ ] The list shows only images of the device's type, also for a drive
+      with a disc; switching devices updates it.
+- [ ] Force Eject is at the bottom left, Cancel and Insert at the right.
+      Force Eject is enabled only for a drive with a disc.
 - [ ] Insert is dimmed until an image is selected; arrow keys and
       double-click work.
-- [ ] Insert: progress dialog, then the files are reloaded and the Mac
-      mounts the disc.
-- [ ] A drive with a disc: the eject message (with a long image name: not
-      cut) and Force Eject; Force Eject ejects and reloads.
-- [ ] A type with no images: the "no images" message, button dimmed.
+- [ ] Insert on an empty drive: one progress dialog (the check), then
+      another (insert and reload); the Mac mounts the disc.
+- [ ] Eject the PiSCSI CD in the Finder (drag to the Trash) without
+      reloading: the dialog still shows the old disc in the label, but
+      Insert works with no warning.
+- [ ] Insert on a drive with a disc: after the check, the warning names
+      the device and the image (a long name: see how it wraps); Return,
+      Esc and Cmd-. cancel, and nothing is inserted.
+- [ ] In the warning, Force Eject: one progress dialog ejects, inserts
+      and reloads. (Try with the disc mounted on the Mac too, to see
+      what the Mac does.)
+- [ ] Force Eject button in the dialog: the same warning; Force Eject
+      ejects and reloads; Cancel does nothing.
+- [ ] Server unreachable at Insert: the error alert, nothing inserted.
+      Stopping the check also inserts nothing.
+- [ ] A type with no images: the "no images" message, Insert dimmed.
 
-### Control Strip module (prototype)
+### Control Strip module
 
 Copy "PiSCSI Strip" (from `PiSCSI Strip.dsk`) into the System Folder's
 "Control Strip Modules" folder and restart.
@@ -96,7 +95,22 @@ Copy "PiSCSI Strip" (from `PiSCSI Strip.dsk`) into the System Folder's
 - [ ] The module file shows the strip icon in the Finder (by Icon and by
       Small Icon).
 - [ ] The Control Strip shows PiSCSI's small icon, at every screen depth.
-- [ ] Clicking it shows a menu with Reload; clicking outside closes it.
+- [ ] Clicking it shows the devices (labels as in the Insert dialog),
+      a bullet on one, a separator, that device's images, a separator,
+      Reload; clicking outside closes it.
+- [ ] Before any Reload (no files): "Choose Reload…" and Reload only.
+- [ ] Choosing another device moves the bullet and changes the images.
+      After a restart, the same device is still selected.
+- [ ] A device with no images of its type: "No SCCD images." (dimmed).
+- [ ] An image whose name has `;`, `(` or `^` appears unchanged.
+- [ ] Choosing an image, with PiSCSI in the background: PiSCSI comes to
+      the front by itself (no blinking icon in the Application menu),
+      checks, inserts, then the previous application is in front again.
+      On a drive with a disc: the warning.
+- [ ] Choosing an image with PiSCSI not running: PiSCSI starts, then
+      inserts.
+- [ ] Quit the application that was in front when the module was first
+      used, then use the module again (its memory is in the system heap).
 - [ ] Reload with PiSCSI running in the background: PiSCSI comes to the
       front, reloads with its progress dialog, then the previous
       application is in front again.

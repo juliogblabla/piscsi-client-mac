@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-05
 ---
 
@@ -56,9 +56,19 @@ creator code), ID `'Rlod'` (Reload).
   strip PNGs) comes from an `FREF` for `'sdev'` in the application's
   `BNDL`. It is built as `PiSCSI Strip.dsk` / `.bin`.
 
-The full design (devices and images in the menu, Insert, detecting
-out-of-date data) is still being discussed and will be recorded when it is
-decided.
+Changed on 2026-12-06: with the Finder in front, `AEInteractWithUser`
+only blinked PiSCSI's icon in the Application menu until the user
+switched. It brings a background application straight to the front only
+when the sender waits for the reply (`kAEWaitReply` with
+`kAECanSwitchLayer`; Inside Macintosh: Interapplication Communication,
+"Interacting With the User"), and the module must not wait. Now the
+handler records the request and calls `SetFrontProcess` for PiSCSI; the
+event loop runs the request once PiSCSI is in front, then gives the front
+back. The module sends with `kAENoReply | kAECanInteract` only.
+
+The full design (devices and images in the menu, the Insert event, and
+how out-of-date data is handled) is in
+[ADR-0023](0023-check-the-device-at-insert-and-control-strip-menu.md).
 
 ## Consequences
 

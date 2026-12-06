@@ -221,8 +221,9 @@ resource 'DITL' (kFetchDialogID) {
 
 /* ---------------- Insert Image (modal, no title bar) ---------------- */
 
-/* Item order must match kInsertOK ... kInsertMessage. The list and the
-   message share the same place; the code shows one or the other. */
+/* Item order must match kInsertOK ... kInsertForceEject. The list and
+   the message share the same place; the code shows one or the other.
+   Force Eject is on the left, away from Cancel and Insert (ADR-0023). */
 
 resource 'DLOG' (kInsertDialogID) {
     { 0, 0, 320, 400 },
@@ -237,11 +238,10 @@ resource 'DLOG' (kInsertDialogID) {
 
 resource 'DITL' (kInsertDialogID) {
     {
-        /* kInsertOK: wide enough for "Force Eject" */
-        /* kInsertOK */         { 285, 285, 305, 385 },
+        /* kInsertOK */         { 285, 305, 305, 385 },
         Button { enabled, "Insert" };
 
-        /* kInsertCancel */     { 285, 190, 305, 270 },
+        /* kInsertCancel */     { 285, 210, 305, 290 },
         Button { enabled, "Cancel" };
 
         /* kInsertDevice */     { 15, 15, 35, 385 },
@@ -258,6 +258,53 @@ resource 'DITL' (kInsertDialogID) {
            longer than 255 characters. About 12 lines fit. */
         /* kInsertMessage */    { 70, 15, 270, 385 },
         StaticText { disabled, "" };
+
+        /* kInsertForceEject: enabled only when the device has a medium */
+        /* kInsertForceEject */ { 285, 15, 305, 115 },
+        Button { enabled, "Force Eject" };
+    }
+};
+
+/* ---------------- Force Eject warning (modal) ---------------- */
+
+/* Shown before a Force Eject: from the Insert dialog's button, or when
+   Insert finds the device full (ADR-0023). A dialog rather than an
+   alert, so that Cancel is both the default button (Return) and the
+   cancel one (Esc, Cmd-.). ^0 and ^1 are set with ParamText. */
+resource 'DLOG' (kEjectDialogID) {
+    { 0, 0, 176, 420 },
+    dBoxProc,
+    invisible,
+    noGoAway,
+    0,
+    kEjectDialogID,             /* DITL id */
+    "",
+    alertPositionMainScreen
+};
+
+/* Item order = kEjectCancel ... kEjectNote. */
+resource 'DITL' (kEjectDialogID) {
+    {
+        /* kEjectCancel */      { 144, 320, 164, 400 },
+        Button { enabled, "Cancel" };
+
+        /* kEjectForce */       { 144, 20, 164, 120 },
+        Button { enabled, "Force Eject" };
+
+        /* kEjectIcon: the system's caution icon ('ICON' 2) */
+        /* kEjectIcon */        { 12, 20, 44, 52 },
+        Icon { disabled, 2 };
+
+        /* kEjectText */        { 12, 72, 72, 400 },
+        StaticText { disabled, "^0 contains \0xD2^1\0xD3. To insert "
+            "another image, click Cancel, drag the disk's icon to the "
+            "Trash in the Finder, and try again." };
+
+        /* kEjectNote */        { 78, 72, 134, 400 },
+        StaticText { disabled, "Force Eject is not recommended: it "
+            "removes the image without telling the Mac, which may still "
+            "show the disk and ask for it again. Changes not yet saved "
+            "to a writable disk are lost." };
     }
 };
 

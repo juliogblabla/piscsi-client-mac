@@ -34,5 +34,6 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0018](0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build | accepted |
 | [0019](0019-application-icons-with-png2rez.md) | Application icons from PNG files, converted by png2rez | accepted |
 | [0020](0020-preferences-files-creator-and-icon.md) | Preferences files with PiSCSI's creator and their own icon | accepted |
-| [0021](0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed | accepted |
-| [0022](0022-control-strip-module-prototype.md) | Control Strip module, first prototype: Reload through an Apple event | proposed |
+| [0021](0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed | superseded by 0023 |
+| [0022](0022-control-strip-module-prototype.md) | Control Strip module, first prototype: Reload through an Apple event | accepted |
+| [0023](0023-check-the-device-at-insert-and-control-strip-menu.md) | Check the device when inserting; the Control Strip menu | accepted |

@@ -28,6 +28,11 @@ Added: Cancel, double-click to insert, arrow keys, the button dimmed until
 an image is chosen. After the request, Reload runs in the same progress
 dialog.
 
+Changed on 2026-12-06 ([ADR-0023](0023-check-the-device-at-insert-and-control-strip-menu.md)):
+the list is always shown; Force Eject is its own button at the bottom
+left, enabled when the drive has a medium, and asks first with a warning.
+Insert reloads first and shows the same warning if the drive has a medium.
+
 ## Consequences
 
 - The dialog reads the files from the last Reload, not the server.

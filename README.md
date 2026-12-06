@@ -16,8 +16,12 @@ does the same from its File menu; the global menu is planned (see
 - **Insert Image… (⌘I):** pick a removable device (such as the emulated
   CD-ROM drive) and an image of the same type, and insert it. If the drive
   already has a disc, eject it on the Mac first, or use **Force Eject**.
-  When a disc was ejected or mounted on the Mac since the last Reload, it
-  reloads first.
+  Insert checks the drive first, so a disc ejected in the Finder needs no
+  Reload.
+- **Control Strip module "PiSCSI Strip":** insert an image from any
+  application. Its menu lists the devices, the selected device's images,
+  and Reload; copy it into the System Folder's "Control Strip Modules"
+  folder.
 - **Preferences… (⌘,):** the PiSCSI host name or IP address, the port
   (default 6868) and the password, if the server needs one.
 
@@ -100,7 +104,7 @@ cmake --build build
 
 The results are in `build/`: `PiSCSI.dsk` (a disk image for emulators),
 `PiSCSI.bin` (MacBinary) and `PiSCSI.APPL`, and the Control Strip module
-(a prototype) as `PiSCSI Strip.dsk` and `PiSCSI Strip.bin`.
+as `PiSCSI Strip.dsk` and `PiSCSI Strip.bin`.
 
 The protocol code is generated into `build/generated/`, and again
 whenever the `.proto` or `proto/piscsi_interface.options` changes.
@@ -126,7 +130,6 @@ emulator; see [docs/TESTING.md](docs/TESTING.md).
 
 Planned improvements:
 
-- A Control Strip module for one-click operation.
 - A Statistics view to monitor the SCSI transfer speed.
 
 ## Credits

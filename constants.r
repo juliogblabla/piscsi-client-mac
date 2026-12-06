@@ -56,12 +56,22 @@
 #define kInsertDialogID     132     /* 'DLOG' + 'DITL' */
 #define kInsertDeviceCntlID 132     /* 'CNTL': the "Device:" pop-up */
 #define kInsertDeviceMenuID 133     /* 'MENU': its (empty) menu */
-#define kInsertOK           1       /* default button: Insert / Force Eject */
+#define kInsertOK           1       /* default button: Insert */
 #define kInsertCancel       2
 #define kInsertDevice       3       /* control: the pop-up */
 #define kInsertImageLabel   4       /* static text */
 #define kInsertList         5       /* user item: the image list */
 #define kInsertMessage      6       /* static text, in the list's place */
+#define kInsertForceEject   7       /* button, bottom left */
+
+/* ---- Force Eject warning (ADR-0023) ---- */
+#define kEjectDialogID      134     /* 'DLOG' + 'DITL'; ^0 = device,
+                                       ^1 = the image in it */
+#define kEjectCancel        1       /* default button */
+#define kEjectForce         2       /* button, on the left */
+#define kEjectIcon          3       /* the caution icon */
+#define kEjectText          4       /* static text: what to do */
+#define kEjectNote          5       /* static text: why not Force Eject */
 
 /* ---- Finder: icons ---- */
 /* The application's creator code (signature). It must match CREATOR in
@@ -80,6 +90,11 @@
    event IDs. */
 #define kPiscsiEventClass   kAppCreator
 #define kPiscsiReloadEvent  'Rlod'      /* File > Reload */
+#define kPiscsiInsertEvent  'Insr'      /* insert an image (ADR-0023) */
+/* The Insert event's parameters */
+#define kPiscsiKeyID        'SCid'      /* typeShortInteger: SCSI ID */
+#define kPiscsiKeyUnit      'Unit'      /* typeShortInteger: LUN */
+#define kPiscsiKeyImage     'Imag'      /* typeChar: the image's name */
 
 /* The preferences files' icon ('TEXT' files with creator kAppCreator) */
 #define kPrefsIconID        129     /* icon family, like kAppIconID */

@@ -67,7 +67,7 @@
 #define kRcvPerEvent    16      /* max OTRcv calls per event, to stay responsive */
 #define kMaxResponse    (8L * 1024 * 1024)  /* sanity limit for a response */
 
-#define kMaxRequests    3
+#define kMaxRequests    4    /* Force Eject + Insert + the 2 of Reload */
 
 /* One request of a run. */
 typedef struct {
@@ -1043,7 +1043,7 @@ static pascal Boolean FetchFilter(DialogPtr dlg, EventRecord *event,
 
 /* Make the requests (count of them, at most kMaxRequests) with a progress
    dialog. file, if not NULL, is copied into the state and becomes the
-   file of every request that has a device. */
+   file of the INSERT request. */
 static Boolean RunRequests(const PiscsiRequest *requests, short count,
                            ConstStr255Param file)
 {
@@ -1079,7 +1079,8 @@ static Boolean RunRequests(const PiscsiRequest *requests, short count,
     if (file != NULL) {
         CopyPascalStringToC(file, st->cFile);
         for (i = 0; i < count; i++)
-            if (st->requests[i].hasDevice)
+            if (st->requests[i].operation ==
+                piscsi_interface_PbOperation_INSERT)
                 st->requests[i].device.file = st->cFile;
     }
 
@@ -1130,35 +1131,64 @@ Boolean DoFetch(void)
     return RunRequests(kReloadRequests, kReloadCount, NULL);
 }
 
-/* The operation on one device, then Reload. */
-static void RunDeviceCommand(piscsi_interface_PbOperation operation,
-                             const char *sending, short id, short unit,
-                             ConstStr255Param file)
+/* One request on the device id:unit. */
+static void SetDeviceRequest(PiscsiRequest *request,
+                             piscsi_interface_PbOperation operation,
+                             const char *sending, short id, short unit)
+{
+    request->operation = operation;
+    request->hasDevice = true;
+    request->device.id = id;
+    request->device.unit = unit;
+    request->device.file = NULL;        /* INSERT: set by RunRequests */
+    request->fileName = NULL;           /* the result goes to no file */
+    request->sending = sending;
+    request->what = "a reply";
+}
+
+/* The requests of one or two operations on a device (first, then
+   second unless it is NO_OPERATION), then Reload. */
+static void RunDeviceCommands(short id, short unit,
+                              piscsi_interface_PbOperation first,
+                              const char *firstSending,
+                              piscsi_interface_PbOperation second,
+                              const char *secondSending,
+                              ConstStr255Param file)
 {
     PiscsiRequest requests[kMaxRequests];
+    short         count = 0;
 
-    requests[0].operation = operation;
-    requests[0].hasDevice = true;
-    requests[0].device.id = id;
-    requests[0].device.unit = unit;
-    requests[0].device.file = NULL;     /* set by RunRequests */
-    requests[0].fileName = NULL;        /* the result goes to no file */
-    requests[0].sending = sending;
-    requests[0].what = "a reply";
-    BlockMoveData(kReloadRequests, &requests[1], sizeof(kReloadRequests));
-    (void)RunRequests(requests, 1 + kReloadCount, file);
+    SetDeviceRequest(&requests[count++], first, firstSending, id, unit);
+    if (second != piscsi_interface_PbOperation_NO_OPERATION)
+        SetDeviceRequest(&requests[count++], second, secondSending, id,
+                         unit);
+    BlockMoveData(kReloadRequests, &requests[count], sizeof(kReloadRequests));
+    (void)RunRequests(requests, count + kReloadCount, file);
 }
 
 void FetchInsertImage(short id, short unit, ConstStr255Param file)
 {
-    RunDeviceCommand(piscsi_interface_PbOperation_INSERT,
-                     "Inserting the image", id, unit, file);
+    RunDeviceCommands(id, unit,
+                      piscsi_interface_PbOperation_INSERT,
+                      "Inserting the image",
+                      piscsi_interface_PbOperation_NO_OPERATION, NULL, file);
 }
 
 void FetchForceEject(short id, short unit)
 {
-    RunDeviceCommand(piscsi_interface_PbOperation_EJECT,
-                     "Ejecting the image", id, unit, NULL);
+    RunDeviceCommands(id, unit,
+                      piscsi_interface_PbOperation_EJECT,
+                      "Ejecting the image",
+                      piscsi_interface_PbOperation_NO_OPERATION, NULL, NULL);
+}
+
+void FetchEjectAndInsert(short id, short unit, ConstStr255Param file)
+{
+    RunDeviceCommands(id, unit,
+                      piscsi_interface_PbOperation_EJECT,
+                      "Ejecting the image",
+                      piscsi_interface_PbOperation_INSERT,
+                      "Inserting the image", file);
 }
 
 void FetchShutdown(void)

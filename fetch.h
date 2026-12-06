@@ -23,6 +23,10 @@ void FetchInsertImage(short id, short unit, ConstStr255Param file);
    asked. */
 void FetchForceEject(short id, short unit);
 
+/* Force-eject the medium of id:unit, insert the image file, then
+   reload: all with one progress dialog. */
+void FetchEjectAndInsert(short id, short unit, ConstStr255Param file);
+
 /* Call once before quitting: shuts Open Transport down if it was used. */
 void FetchShutdown(void);
 

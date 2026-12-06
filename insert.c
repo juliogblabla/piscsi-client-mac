@@ -1,13 +1,13 @@
 /*
  * insert.c - File > Insert Image: pick a removable device and an image
- * file, then let fetch.c insert it (or force-eject the medium) and reload.
+ * file, then let fetch.c insert it and reload (ADR-0013, ADR-0023).
  *
- * The dialog shows what the last Reload wrote:
- *   "PiSCSI Devices"  lines "<id>:<lun> <type>[ <image>]" (no image: empty)
- *   "PiSCSI Images"   lines "<type> <size> <ro|rw> <name>"
- * Both files are read into memory and split into lines *in place*: each
- * CR becomes a 0, so a line is a C string, and the records below just
- * point into the buffer.
+ * The dialog shows what the last Reload wrote in "PiSCSI Devices" and
+ * "PiSCSI Images" (read by lists.c). Those files may be out of date (the
+ * Finder may have ejected a CD since), so Insert doesn't trust them:
+ * InsertImage reloads first and looks at the device again. If it has a
+ * medium, the Force Eject warning explains how to eject it safely, and
+ * offers Force Eject anyway.
  *
  * Toolbox pieces used here
  * ------------------------
@@ -24,6 +24,7 @@
 
 #include "insert.h"
 #include "fetch.h"
+#include "lists.h"
 #include "prefs.h"
 #include "pstr.h"
 #include "constants.r"     /* resource IDs, shared with app.r */
@@ -36,7 +37,6 @@
 #include <Menus.h>
 #include <Sound.h>
 #include <TextUtils.h>
-#include <stdlib.h>
 #include <string.h>
 
 #define kScrollBarWidth 15
@@ -45,207 +45,23 @@
 #define kUpArrowKey     0x1E
 #define kDownArrowKey   0x1F
 
-typedef struct {
-    short       id, unit;
-    const char *type;           /* e.g. "SCCD" */
-    const char *image;          /* the inserted image, or NULL: no medium */
-} DeviceRec;
-
-typedef struct {
-    const char *type;
-    const char *name;
-} ImageRec;
-
 /* What the dialog shows in the list's place. */
 typedef enum {
     kShowList,                  /* the matching images */
-    kShowNoImages,              /* a message: nothing to insert */
-    kShowEject                  /* a message: eject first (Force Eject) */
+    kShowNoImages               /* a message: nothing to insert */
 } ShowMode;
 
 typedef struct {
-    Ptr         devData, imgData;       /* the files' contents */
-    DeviceRec  *devices;
-    short       deviceCount;
-    ImageRec   *images;
-    short       imageCount;
-
+    PiscsiLists lists;                  /* the files' contents */
     short       device;                 /* index of the chosen device */
     ShowMode    mode;
     ListHandle  list;
     Rect        listBox;                /* the user item: frame + list */
 } InsertState;
 
-/* ------------------------------------------------------------------ */
-/* Reading the files                                                   */
-
-/* Read the whole file called name in the Preferences folder into a new
-   Ptr, followed by a 0. */
-static OSErr ReadWholeFile(ConstStr255Param name, Ptr *data, long *len)
-{
-    FSSpec spec;
-    short  ref;
-    OSErr  err;
-
-    *data = NULL;
-    err = GetPrefsFolderFileSpec(name, false, &spec);
-    if (err != noErr)
-        return err;
-    err = FSpOpenDF(&spec, fsRdPerm, &ref);
-    if (err != noErr)
-        return err;
-
-    err = GetEOF(ref, len);
-    if (err == noErr) {
-        *data = NewPtr(*len + 1);
-        if (*data == NULL)
-            err = memFullErr;
-    }
-    if (err == noErr)
-        err = FSRead(ref, len, *data);
-    FSClose(ref);
-
-    if (err != noErr) {
-        if (*data != NULL)
-            DisposePtr(*data);
-        *data = NULL;
-        return err;
-    }
-    (*data)[*len] = 0;
-    return noErr;
-}
-
-/* Cut the text into lines in place (CR and LF become 0) and return the
-   number of lines; lines[] gets their starts if not NULL. Empty lines are
-   skipped. */
-static short SplitLines(char *text, long len, char **lines)
-{
-    short count = 0;
-    long  i, start = 0;
-
-    for (i = 0; i <= len; i++) {
-        if (i == len || text[i] == '\r' || text[i] == '\n') {
-            if (lines != NULL)
-                text[i] = 0;
-            if (i > start) {
-                if (lines != NULL)
-                    lines[count] = text + start;
-                count++;
-            }
-            start = i + 1;
-        }
-    }
-    return count;
-}
-
-/* Split off the first space-separated field of *s: returns it (0-ended)
-   and moves *s to what follows, or NULL if there was nothing left. */
-static char *NextField(char **s)
-{
-    char *field = *s;
-
-    if (*field == 0)
-        return NULL;
-    while (**s != 0 && **s != ' ')
-        (*s)++;
-    if (**s == ' ')
-        *(*s)++ = 0;
-    return field;
-}
-
-/* Read a file and split it into lines: *lines is a new Ptr (NULL if the
-   file is empty). */
-static OSErr ReadLines(ConstStr255Param name, Ptr *data, char ***lines,
-                       short *count)
-{
-    long  len;
-    OSErr err = ReadWholeFile(name, data, &len);
-
-    *lines = NULL;
-    *count = 0;
-    if (err != noErr)
-        return err;
-    *count = SplitLines(*data, len, NULL);      /* count only */
-    if (*count == 0)
-        return noErr;
-    *lines = (char **)NewPtr(*count * sizeof(char *));
-    if (*lines == NULL)
-        return memFullErr;
-    SplitLines(*data, len, *lines);
-    return noErr;
-}
-
-static OSErr ReadDevices(InsertState *st)
-{
-    char **lines;
-    short  count, i;
-    OSErr  err = ReadLines((ConstStr255Param)"\pPiSCSI Devices",
-                           &st->devData, &lines, &count);
-
-    if (err != noErr || count == 0)
-        return err;
-    st->devices = (DeviceRec *)NewPtr(count * sizeof(DeviceRec));
-    if (st->devices == NULL) {
-        DisposePtr((Ptr)lines);
-        return memFullErr;
-    }
-
-    /* "<id>:<lun> <type>[ <image>]": the image is the rest of the line. */
-    for (i = 0; i < count; i++) {
-        char      *s = lines[i], *idLun, *colon;
-        DeviceRec *d = &st->devices[st->deviceCount];
-
-        idLun = NextField(&s);
-        d->type = NextField(&s);
-        if (idLun == NULL || d->type == NULL ||
-            (colon = strchr(idLun, ':')) == NULL)
-            continue;                           /* not a device line */
-        d->id = (short)atoi(idLun);
-        d->unit = (short)atoi(colon + 1);
-        d->image = (*s != 0) ? s : NULL;
-        st->deviceCount++;
-    }
-    DisposePtr((Ptr)lines);
-    return noErr;
-}
-
-static OSErr ReadImages(InsertState *st)
-{
-    char **lines;
-    short  count, i;
-    OSErr  err = ReadLines((ConstStr255Param)"\pPiSCSI Images",
-                           &st->imgData, &lines, &count);
-
-    if (err != noErr || count == 0)
-        return err;
-    st->images = (ImageRec *)NewPtr(count * sizeof(ImageRec));
-    if (st->images == NULL) {
-        DisposePtr((Ptr)lines);
-        return memFullErr;
-    }
-
-    /* "<type> <size> <ro|rw> <name>": the name is the rest of the line. */
-    for (i = 0; i < count; i++) {
-        char     *s = lines[i];
-        ImageRec *im = &st->images[st->imageCount];
-
-        im->type = NextField(&s);
-        if (im->type == NULL || NextField(&s) == NULL ||
-            NextField(&s) == NULL || *s == 0)
-            continue;                           /* not an image line */
-        im->name = s;
-        st->imageCount++;
-    }
-    DisposePtr((Ptr)lines);
-    return noErr;
-}
-
 static void FreeState(InsertState *st)
 {
-    if (st->devData) DisposePtr(st->devData);
-    if (st->imgData) DisposePtr(st->imgData);
-    if (st->devices) DisposePtr((Ptr)st->devices);
-    if (st->images)  DisposePtr((Ptr)st->images);
+    FreePiscsiLists(&st->lists);
     DisposePtr((Ptr)st);
 }
 
@@ -271,21 +87,6 @@ static MenuHandle PopupMenu(ControlHandle popup)
     return (**data).mHandle;
 }
 
-/* "6:0 SCCD", or "6:0 SCCD - name" when it has a medium. */
-static void DeviceLabel(const DeviceRec *d, Str255 label)
-{
-    label[0] = 0;
-    PCatNum(label, d->id);
-    PCatC(label, ":");
-    PCatNum(label, d->unit);
-    PCatC(label, " ");
-    PCatC(label, d->type);
-    if (d->image != NULL) {
-        PCatC(label, " \xD0 ");    /* en dash in MacRoman */
-        PCatC(label, d->image);
-    }
-}
-
 static void FillDeviceMenu(DialogPtr dlg, InsertState *st)
 {
     ControlHandle popup = (ControlHandle)ItemHandle(dlg, kInsertDevice);
@@ -295,22 +96,21 @@ static void FillDeviceMenu(DialogPtr dlg, InsertState *st)
 
     while (CountMenuItems(menu) > 0)
         DeleteMenuItem(menu, 1);
-    for (i = 0; i < st->deviceCount; i++) {
+    for (i = 0; i < st->lists.deviceCount; i++) {
         /* AppendMenu would interpret characters such as ';' or '(' in
            the text; SetMenuItemText takes it literally. */
         AppendMenu(menu, (ConstStr255Param)"\px");
-        DeviceLabel(&st->devices[i], label);
+        DeviceLabel(&st->lists.devices[i], label);
         SetMenuItemText(menu, i + 1, label);
     }
-    SetControlMaximum(popup, st->deviceCount);
+    SetControlMaximum(popup, st->lists.deviceCount);
     SetControlValue(popup, st->device + 1);
 }
 
-/* Enable or dim the default button. */
-static void EnableButton(DialogPtr dlg, Boolean enable)
+/* Enable or dim a button. */
+static void EnableButton(DialogPtr dlg, short item, Boolean enable)
 {
-    HiliteControl((ControlHandle)ItemHandle(dlg, kInsertOK),
-                  enable ? 0 : 255);
+    HiliteControl((ControlHandle)ItemHandle(dlg, item), enable ? 0 : 255);
 }
 
 static Boolean ListHasSelection(InsertState *st)
@@ -340,67 +140,84 @@ static void ShowListOrMessage(DialogPtr dlg, InsertState *st, Boolean list)
 /* Update everything below the pop-up for the device st->device. */
 static void ShowDevice(DialogPtr dlg, InsertState *st)
 {
-    const DeviceRec *d = &st->devices[st->device];
-    ControlHandle    button = (ControlHandle)ItemHandle(dlg, kInsertOK);
-    char             msg[700];      /* the text, plus a name of up to 255 */
+    const DeviceRec *d = &st->lists.devices[st->device];
+    char             msg[300];
     Cell             cell;
     short            i, rows = 0;
 
-    msg[0] = 0;
-    if (d->image != NULL) {
-        /* A medium is inserted: it must go first. Ejecting it from the
-           Mac is the safe way (the Mac unmounts it, then asks PiSCSI to
-           eject). Force Eject asks PiSCSI directly; the Mac isn't asked
-           even if it has locked the drive. */
-        st->mode = kShowEject;
-        CCatNum(msg, sizeof(msg), d->id);
-        CCat(msg, sizeof(msg), ":");
-        CCatNum(msg, sizeof(msg), d->unit);
-        CCat(msg, sizeof(msg), " contains \xD2");
-        CCat(msg, sizeof(msg), d->image);
-        CCat(msg, sizeof(msg), "\xD3. To insert another image, first eject this one: "
-                   "click Cancel, drag its icon to the Trash, and choose "
-                   "Insert Image again.\r\rForce Eject removes it without "
-                   "asking the Mac. Use it only if the disk is not in use.");
-        SetControlTitle(button, (ConstStr255Param)"\pForce Eject");
-        EnableButton(dlg, true);
+    /* Force Eject only if the last Reload saw a medium in the device. */
+    EnableButton(dlg, kInsertForceEject, d->image != NULL);
+
+    /* Fill the list with the images of the device's type. Drawing is off
+       meanwhile, so the list is drawn once, at the end. */
+    LSetDrawingMode(false, st->list);
+    LDelRow(0, 0, st->list);                    /* 0 rows: delete all */
+    for (i = 0; i < st->lists.imageCount; i++) {
+        const char *name = st->lists.images[i].name;
+
+        if (strcmp(st->lists.images[i].type, d->type) != 0)
+            continue;
+        LAddRow(1, rows, st->list);
+        cell.h = 0;
+        cell.v = rows++;
+        LSetCell(name, (short)strlen(name), cell, st->list);
+    }
+    EnableButton(dlg, kInsertOK, false);        /* until one is chosen */
+
+    if (rows > 0) {
+        st->mode = kShowList;
     } else {
-        /* Fill the list with the images of the device's type. Drawing is
-           off meanwhile, so the list is drawn once, at the end. */
-        SetControlTitle(button, (ConstStr255Param)"\pInsert");
-        LSetDrawingMode(false, st->list);
-        LDelRow(0, 0, st->list);                /* 0 rows: delete all */
-        for (i = 0; i < st->imageCount; i++) {
-            const char *name = st->images[i].name;
-
-            if (strcmp(st->images[i].type, d->type) != 0)
-                continue;
-            LAddRow(1, rows, st->list);
-            cell.h = 0;
-            cell.v = rows++;
-            LSetCell(name, (short)strlen(name), cell, st->list);
-        }
-
-        if (rows > 0) {
-            st->mode = kShowList;
-            EnableButton(dlg, false);           /* until one is chosen */
-        } else {
-            st->mode = kShowNoImages;
-            CCat(msg, sizeof(msg), "There are no ");
-            CCat(msg, sizeof(msg), d->type);
-            CCat(msg, sizeof(msg), " images in PiSCSI's image folder. (After adding "
-                       "some, choose Reload from the File menu.)");
-            EnableButton(dlg, false);
-        }
+        st->mode = kShowNoImages;
+        msg[0] = 0;
+        CCat(msg, sizeof(msg), "There are no ");
+        CCat(msg, sizeof(msg), d->type);
+        CCat(msg, sizeof(msg), " images in PiSCSI's image folder. (After adding "
+                   "some, choose Reload from the File menu.)");
+        SetLongItemText(dlg, kInsertMessage, msg);
     }
 
-    if (msg[0] != 0)
-        SetLongItemText(dlg, kInsertMessage, msg);
     ShowListOrMessage(dlg, st, st->mode == kShowList);
     if (st->mode == kShowList) {
         SetPort(dlg);
         InvalRect(&st->listBox);    /* redraw it all on the next update */
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* The Force Eject warning                                             */
+
+/* Ask before ejecting the medium of d without the Mac. Returns true for
+   Force Eject. Cancel is the default button, so Return, Esc and Cmd-.
+   all cancel: forcing must be a deliberate click. */
+static Boolean ConfirmForceEject(const DeviceRec *d)
+{
+    DialogPtr dlg;
+    Str255    device, image;
+    short     itemHit;
+
+    device[0] = 0;
+    PCatNum(device, d->id);
+    PCatC(device, ":");
+    PCatNum(device, d->unit);
+    PCatC(device, " ");
+    PCatC(device, d->type);
+    image[0] = 0;
+    PCatC(image, d->image);
+    ParamText(device, image, NULL, NULL);
+
+    dlg = GetNewDialog(kEjectDialogID, NULL, (WindowPtr)-1);
+    if (dlg == NULL) {
+        SysBeep(10);
+        return false;
+    }
+    SetDialogDefaultItem(dlg, kEjectCancel);
+    SetDialogCancelItem(dlg, kEjectCancel);
+    ShowWindow(dlg);
+    do {
+        ModalDialog(NULL, &itemHit);
+    } while (itemHit != kEjectCancel && itemHit != kEjectForce);
+    DisposeDialog(dlg);
+    return itemHit == kEjectForce;
 }
 
 /* ------------------------------------------------------------------ */
@@ -483,30 +300,75 @@ static pascal Boolean InsertFilter(DialogPtr dlg, EventRecord *event,
 
 /* ------------------------------------------------------------------ */
 
-static OSErr ReadFiles(InsertState *st)
+/* Report an error reading the lists. */
+static void ShowListsError(OSErr err)
 {
-    OSErr err = ReadDevices(st);
+    char s[100];
 
-    if (err == noErr)
-        err = ReadImages(st);
     if (err == fnfErr) {
         ShowErrorAlert("PiSCSI's devices and images haven't been loaded yet. "
                "Choose Reload from the File menu first.");
-    } else if (err != noErr) {
-        char s[100];
+        return;
+    }
+    s[0] = 0;
+    CCat(s, sizeof(s), "The device and image lists could not be read. "
+                       "Error ");
+    CCatNum(s, sizeof(s), err);
+    CCat(s, sizeof(s), ".");
+    ShowErrorAlert(s);
+}
 
-        s[0] = 0;
-        CCat(s, sizeof(s), "The device and image lists could not be read. "
-                           "Error ");
-        CCatNum(s, sizeof(s), err);
-        CCat(s, sizeof(s), ".");
-        ShowErrorAlert(s);
-    } else if (st->deviceCount == 0) {
+static OSErr ReadFiles(InsertState *st)
+{
+    OSErr err = ReadPiscsiLists(&st->lists, true);
+
+    if (err != noErr) {
+        ShowListsError(err);
+    } else if (st->lists.deviceCount == 0) {
         ShowErrorAlert("PiSCSI has no removable devices (such as a CD-ROM drive). "
                "If you have added one, choose Reload from the File menu.");
         err = fnfErr;
     }
     return err;
+}
+
+void InsertImage(short id, short unit, ConstStr255Param image)
+{
+    PiscsiLists lists = { NULL, NULL, NULL, 0, NULL, 0 };
+    OSErr       err;
+    short       i;
+    Boolean     insert = false, eject = false;
+
+    /* The files may be out of date: get the devices as they are now. */
+    if (!DoFetch())
+        return;                 /* failed (alert shown) or stopped */
+
+    err = ReadPiscsiLists(&lists, false);
+    i = (err == noErr) ? FindDevice(&lists, id, unit) : -1;
+    if (err != noErr) {
+        ShowListsError(err);
+    } else if (i < 0) {
+        char s[120];
+
+        s[0] = 0;
+        CCat(s, sizeof(s), "PiSCSI has no removable device ");
+        CCatNum(s, sizeof(s), id);
+        CCat(s, sizeof(s), ":");
+        CCatNum(s, sizeof(s), unit);
+        CCat(s, sizeof(s), " any more. Choose Insert Image again.");
+        ShowErrorAlert(s);
+    } else if (lists.devices[i].image != NULL) {
+        /* Full: the Mac may still be using the medium. */
+        insert = eject = ConfirmForceEject(&lists.devices[i]);
+    } else {
+        insert = true;
+    }
+    FreePiscsiLists(&lists);
+
+    if (eject)
+        FetchEjectAndInsert(id, unit, image);
+    else if (insert)
+        FetchInsertImage(id, unit, image);
 }
 
 void DoInsertImage(void)
@@ -567,8 +429,8 @@ void DoInsertImage(void)
 
     /* Start with the first device that has no medium. */
     st->device = 0;
-    for (i = 0; i < st->deviceCount; i++) {
-        if (st->devices[i].image == NULL) {
+    for (i = 0; i < st->lists.deviceCount; i++) {
+        if (st->lists.devices[i].image == NULL) {
             st->device = i;
             break;
         }
@@ -596,18 +458,19 @@ void DoInsertImage(void)
                 ShowDevice(dlg, st);
             }
         } else if (itemHit == kInsertList) {
-            EnableButton(dlg, ListHasSelection(st));
+            EnableButton(dlg, kInsertOK, ListHasSelection(st));
         } else if (itemHit == kInsertOK) {
             /* Return/Enter also come here: ignore them while the button
                is dimmed. */
-            if (st->mode == kShowEject ||
-                (st->mode == kShowList && ListHasSelection(st)))
+            if (st->mode == kShowList && ListHasSelection(st))
                 break;
+        } else if (itemHit == kInsertForceEject) {
+            break;                      /* only enabled with a medium */
         }
     }
 
-    /* Remember the choice before the dialog and files go away. */
-    chosen = st->devices[st->device];
+    /* Remember the choice before the dialog goes away. */
+    chosen = st->lists.devices[st->device];
     image[0] = 0;
     if (itemHit == kInsertOK && st->mode == kShowList) {
         Cell  cell = { 0, 0 };
@@ -620,12 +483,12 @@ void DoInsertImage(void)
 
     LDispose(st->list);
     DisposeDialog(dlg);
+
+    /* The warning uses the device's texts: ask before freeing them. */
+    if (itemHit == kInsertForceEject && ConfirmForceEject(&chosen))
+        FetchForceEject(chosen.id, chosen.unit);
     FreeState(st);
 
-    if (itemHit == kInsertOK) {
-        if (image[0] != 0)
-            FetchInsertImage(chosen.id, chosen.unit, image);
-        else
-            FetchForceEject(chosen.id, chosen.unit);
-    }
+    if (itemHit == kInsertOK)
+        InsertImage(chosen.id, chosen.unit, image);
 }
