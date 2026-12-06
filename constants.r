@@ -24,7 +24,9 @@
 #define kFileQuit           6
 
 /* ---- About box ---- */
-#define kAboutAlertID       128     /* 'ALRT' + 'DITL' */
+#define kAboutDialogID      128     /* 'DLOG' + 'DITL' */
+#define kAboutOK            1       /* button */
+#define kAboutIcon          2       /* user item: the application icon */
 
 /* ---- Preferences dialog ---- */
 #define kPrefsDialogID      129     /* 'DLOG' + 'DITL' */
@@ -61,7 +63,7 @@
 #define kInsertList         5       /* user item: the image list */
 #define kInsertMessage      6       /* static text, in the list's place */
 
-/* ---- Finder: application icon (app.r only) ---- */
+/* ---- Finder: application icon (also drawn in the About box) ---- */
 #define kAppIconID          128     /* icon family: 'ICN#' 'icl4' 'icl8'
                                        'ics#' 'ics4' 'ics8' */
 #define kAppFREFID          128     /* 'FREF': the application file */

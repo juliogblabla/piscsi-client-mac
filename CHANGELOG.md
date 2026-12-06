@@ -14,6 +14,7 @@ the `vers` resources in `app.r`.
 ### Changed
 
 - About box: png2rez added to the open-source projects in the credits.
+- About box: shows the application icon in its top left corner.
 
 ## [0.9] - 2026-12
 

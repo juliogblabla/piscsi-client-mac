@@ -27,6 +27,7 @@
 #include <Memory.h>
 #include <Sound.h>
 #include <Resources.h>
+#include <Icons.h>
 
 #include "prefs.h"
 #include "pstr.h"
@@ -91,10 +92,32 @@ static void GetItemText(DialogPtr dlg, short item, Str255 text)
 
 /* ------------------------------------------------------------------ */
 
+/* User item procedure for the About box: draws the application icon.
+   PlotIconID (System 7's Icon Utilities) looks up the icon family with
+   that resource ID ('ICN#', 'icl4', 'icl8' and the small 'ics' ones) and
+   draws the member that best suits the rectangle's size and the screen's
+   depth: 'icl8' with 256 colors or more, 'icl4' with 16, 'ICN#' in black
+   and white. It uses the family's mask, so the dialog's white background
+   shows around the icon, as in the Finder. */
+static pascal void DrawAppIcon(DialogPtr dlg, short item)
+{
+    short  type;
+    Handle h;
+    Rect   box;
+
+    GetDialogItem(dlg, item, &type, &h, &box);
+    PlotIconID(&box, kAlignNone, kTransformNone, kAppIconID);
+}
+
 static void DoAbout(void)
 {
+    static UserItemUPP drawIconUPP = NULL;
     VersRecHndl vers;
     Str255      longVersion;
+    DialogPtr   dlg;
+    short       itemHit, type;
+    Handle      h;
+    Rect        box;
 
     /* The version line comes from the 'vers' 1 resource (see app.r). Its
        long version string is packed right after the short one, so it
@@ -110,9 +133,30 @@ static void DoAbout(void)
     }
     ParamText(longVersion, NULL, NULL, NULL);
 
-    /* An alert is just a dialog described by an 'ALRT' + 'DITL' pair.
-       Alert() shows it, runs its own modal loop and returns the item hit. */
-    Alert(kAboutAlertID, NULL);
+    dlg = GetNewDialog(kAboutDialogID, NULL, (WindowPtr)-1);
+    if (dlg == NULL)
+        return;
+
+    /* A user item is an empty rectangle in the 'DITL'; the Dialog Manager
+       calls the procedure stored in its handle field whenever the item
+       needs drawing. Store DrawAppIcon there, keeping the item's type and
+       rectangle from the resource. */
+    if (drawIconUPP == NULL)
+        drawIconUPP = NewUserItemUPP(DrawAppIcon);
+    GetDialogItem(dlg, kAboutIcon, &type, &h, &box);
+    SetDialogItem(dlg, kAboutIcon, type, (Handle)drawIconUPP, &box);
+
+    /* Like an alert: OK is the default button (outlined; Return and
+       Enter), and Esc or Cmd-. close the box too. */
+    SetDialogDefaultItem(dlg, kAboutOK);
+    SetDialogCancelItem(dlg, kAboutOK);
+    ShowWindow(dlg);
+
+    do {
+        ModalDialog(NULL, &itemHit);
+    } while (itemHit != kAboutOK);
+
+    DisposeDialog(dlg);
 }
 
 /* Turn the port radio buttons on/off: one of them is always on. */

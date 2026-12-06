@@ -70,7 +70,12 @@ Before a release, go through this list with a fresh build.
 
 ### Other
 
-- [ ] About box: version from `vers` 1, all lines visible.
+- [ ] About box: version from `vers` 1, all lines visible (the project
+      URL on one line, the credits on two).
+- [ ] About box: the application icon in the top left corner, matching
+      the screen depth (black and white, 16 colors, 256 colors,
+      thousands), with no white square around it; Return, Enter, Esc and
+      Cmd-. close the box.
 - [ ] Get Info in the Finder shows the version.
 - [ ] The red panda icon for PiSCSI: in the Finder (by Icon and by Small
       Icon), in Get Info and in the Application menu (the app switcher),

@@ -71,5 +71,6 @@ the Finder, so no extra step sets the flag.
   application stays BSD-3-Clause.
 - With one PNG per depth, only the 1-bit PNGs decide the mask. All six
   were checked to agree on 2026-12-05; keep them in step when editing.
+- The About box draws the same icon family ([ADR-0014](0014-version-and-about-box.md)).
 - The creator code is now fixed: changing it later would make the Finder
   treat the application as a different one.

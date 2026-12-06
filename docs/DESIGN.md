@@ -38,8 +38,8 @@ What it does:
   **Force Eject**. Afterwards it reloads.
 - **File > Preferences… (⌘,):** the server's host name or IP address, its
   port (default 6868, or a custom one) and an optional password.
-- **About PiSCSI…:** the version (from the `vers` resource), copyright,
-  project page and credits.
+- **About PiSCSI…:** the application icon, the version (from the `vers`
+  resource), copyright, project page and credits.
 
 It was also a learning project: the author used it to learn the classic Mac
 OS programming environment with a modern cross-compiler. The comments in the
@@ -285,6 +285,8 @@ author, ending with version 0.9 in December 2026.
     the icon family by png2rez (a git submodule) during the build;
     creator code `PiSC` with signature, `FREF` and `BNDL` resources
     (ADR-0019).
+23. **Icon in the About box,** drawn with `PlotIconID` in a user item;
+    the About box became a modal dialog instead of an alert (ADR-0014).
 
 ---
 

@@ -44,42 +44,64 @@ resource 'MENU' (kFileMenuID, "File") {
     }
 };
 
-/* ---------------- About box (alert) ---------------- */
+/* ---------------- About box (modal dialog) ---------------- */
 
-/* "^0" is the version line, filled in from the 'vers' resource by
-   DoAbout() in app.c, so the version is written in one place only. */
-resource 'ALRT' (kAboutAlertID) {
-    { 0, 0, 180, 380 },
-    kAboutAlertID,              /* DITL id */
-    {
-        OK, visible, silent;    /* stage 4 */
-        OK, visible, silent;    /* stage 3 */
-        OK, visible, silent;    /* stage 2 */
-        OK, visible, silent     /* stage 1 */
-    },
+/* A dialog rather than an alert, because DoAbout() in app.c must reach the
+   dialog to draw the application icon in its user item (Alert() never
+   hands the dialog to the program). "^0" is the version line, filled in
+   from the 'vers' resource by DoAbout(), so the version is written in one
+   place only. */
+resource 'DLOG' (kAboutDialogID) {
+    { 0, 0, 180, 460 },
+    dBoxProc,                   /* plain modal box, like an alert */
+    invisible,                  /* shown after setup in DoAbout() */
+    noGoAway,
+    0,
+    kAboutDialogID,             /* DITL id */
+    "",
     alertPositionMainScreen
 };
 
-resource 'DITL' (kAboutAlertID) {
+/* Dialog color table. GetNewDialog makes a color graphics port (a
+   CGrafPort) for the dialog only when a 'dctb' with the dialog's ID
+   exists; otherwise the port is black and white, and PlotIconID in that
+   port always draws the 1-bit 'ICN#', whatever the screen's depth. An
+   empty table (no entries) keeps the standard dialog colors.
+   Written as raw bytes because Retro68's Rez fails on an empty array in
+   the 'dctb' template: ctSeed (4 bytes) = 0, ctFlags (2) = 0, ctSize (2)
+   = -1, the number of entries minus one. */
+data 'dctb' (kAboutDialogID) {
+    $"0000 0000"                /* ctSeed */
+    $"0000"                     /* ctFlags */
+    $"FFFF"                     /* ctSize: -1, no entries */
+};
+
+/* Item order = the item numbers in constants.r (kAboutOK, kAboutIcon). */
+resource 'DITL' (kAboutDialogID) {
     {
-        { 148, 300, 168, 360 },
+        { 148, 380, 168, 440 },
         Button { enabled, "OK" };
 
-        { 16, 20, 32, 360 },
+        /* 32x32: the icon family is drawn here by DoAbout()'s user item
+           procedure, at the depth that suits the screen */
+        { 16, 20, 48, 52 },
+        UserItem { disabled };
+
+        { 16, 68, 32, 440 },
         StaticText { disabled, "PiSCSI Client for Macintosh" };
 
-        { 34, 20, 50, 360 },
+        { 34, 68, 50, 440 },
         StaticText { disabled, "Version ^0" };
 
         /* \0xA9 = the copyright sign in MacRoman */
-        { 52, 20, 68, 360 },
+        { 52, 68, 68, 440 },
         StaticText { disabled, "Copyright \0xA9 2026 Julio Gerchman" };
 
-        { 76, 20, 92, 360 },
+        { 76, 68, 92, 440 },
         StaticText { disabled, "https://github.com/juliogblabla/piscsi-client-mac" };
 
         /* two lines: the Dialog Manager wraps the text in the box */
-        { 104, 20, 136, 360 },
+        { 104, 68, 136, 440 },
         StaticText { disabled,
             "Built using the open-source projects PiSCSI, Retro68, nanopb, and png2rez." };
     }

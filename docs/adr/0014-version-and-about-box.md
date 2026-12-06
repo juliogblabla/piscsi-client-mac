@@ -23,6 +23,20 @@ version and date, copyright, project page (https), and credits to PiSCSI,
 Retro68 and nanopb (and png2rez since the icons, ADR-0019). No email
 address.
 
+Added on 2026-12-05: the About box shows the application icon in its top
+left corner, drawn from the icon family with `PlotIconID` (System 7's
+Icon Utilities), so it is in color or black and white to suit the screen,
+like the Finder. Drawing it needs a user item, and `Alert()` never gives
+the program the dialog, so the About box changed from an `ALRT` shown
+with `Alert()` to a `DLOG` run with `ModalDialog()`, set up to behave like
+an alert (OK is the default button; Return, Enter, Esc and Cmd-. close
+it). The dialog needs an empty `'dctb'` (dialog color table) with its
+ID: only then does `GetNewDialog` give it a color graphics port, without
+which `PlotIconID` always draws the 1-bit icon (found in QEMU testing).
+The box was widened to 460 pixels so the project URL fits beside the
+icon. The alternative, an "Icon" item inside the alert, draws only the
+1-bit `ICON` resource (or a `'cicn'`, which png2rez doesn't make).
+
 ## Consequences
 
 - Releasing a version means editing the two `vers` resources and
