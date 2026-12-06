@@ -78,6 +78,7 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `third_party/nanopb/` | nanopb 0.4.9.3 (zlib license), a git submodule pinned to the `nanopb-0.4.9.3` tag. |
 | `third_party/png2rez/` | png2rez (GPL-3.0-or-later, a build tool only), a git submodule pinned to commit 67f0fa9: converts the icon PNGs into resources. |
 | `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protocol code with nanopb into `build/generated/`, and converts the icons with png2rez. |
+| `cmake/DiskImage.cmake` | `add_disk_image`: a disk image with several Mac files (MacBinary), sized to fit as Rez does, made with Retro68's hfsutils. Used for `PiSCSI Client.dsk`; written to be contributed to Retro68 (ADR-0024). |
 | `tests/` | Host tests of the protocol code against Google's Protobuf library (`tests/run.sh`). See [TESTING.md](TESTING.md). |
 | `docs/` | This document, the [decision records](adr/README.md) and the [test checklist](TESTING.md). |
 | `CLAUDE.md` | Instructions for AI coding assistants working on this project. |
@@ -242,6 +243,7 @@ was chosen and why, and the consequences. In short:
 | [0021](adr/0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed (driver reference numbers -33 to -40); superseded by 0023 | Background volume watch with a silent Reload; periodic server polling; always reload; trap patches |
 | [0022](adr/0022-control-strip-module-prototype.md) | Control Strip module prototype: Reload through a custom Apple event | A request file polled by the app; launching the app with a document |
 | [0023](adr/0023-check-the-device-at-insert-and-control-strip-menu.md) | Check the device when inserting (reload, then warn if it has a medium); the module's menu of devices and images | Watching the mounted volumes (ADR-0021); reloading whenever the menu opens |
+| [0024](adr/0024-disk-image-module-for-retro68.md) | One disk image with both files, by `add_disk_image` (cmake/DiskImage.cmake, hfsutils), to be contributed to Retro68 | A custom command in CMakeLists.txt; a Rez option or a libhfs tool |
 
 ---
 
@@ -327,6 +329,11 @@ author: version 0.9, then 0.95, in December 2026.
     the sender doesn't wait for a reply (ADR-0022).
 29. **Stricter warnings:** our C files are compiled with `-Wall -Wextra`
     (ADR-0002); they built with none.
+30. **One disk image for both:** `PiSCSI Client.dsk` holds the
+    application and the Control Strip module. Rez only writes one file
+    per image, so cmake/DiskImage.cmake (`add_disk_image`) makes it with
+    Retro68's hfsutils, sized the way Rez sizes its images. It is meant
+    to be contributed to Retro68 (ADR-0024).
 
 ---
 
@@ -335,6 +342,7 @@ author: version 0.9, then 0.95, in December 2026.
 | Tool | Version / details | Used for |
 |---|---|---|
 | Retro68 | GCC 16.1.0 for m68k-apple-macos, Rez, Universal Interfaces 3.4 | Compiling, linking and building resources |
+| hfsutils | built with Retro68 (`hformat`, `hmount`, `hcopy`, `humount`) | Making `PiSCSI Client.dsk`, one disk image with the application and the module |
 | CMake | Retro68 toolchain file | The build |
 | Open Transport libraries | `OpenTransport`, `OpenTransportApp`, `OpenTptInet` (68K) | Networking |
 | nanopb | 0.4.9.3 | Protobuf encoding and decoding |

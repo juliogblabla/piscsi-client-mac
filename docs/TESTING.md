@@ -89,8 +89,11 @@ Before a release, go through this list with a fresh build.
 
 ### Control Strip module
 
-Copy "PiSCSI Strip" (from `PiSCSI Strip.dsk`) into the System Folder's
-"Control Strip Modules" folder and restart.
+Copy "PiSCSI Strip" (from `PiSCSI Client.dsk` or `PiSCSI Strip.dsk`) into
+the System Folder's "Control Strip Modules" folder and restart.
+
+- [ ] `PiSCSI Client.dsk` mounts as "PiSCSI" and shows both files, each
+      with its icon; the application runs from it.
 
 - [ ] The module file shows the strip icon in the Finder (by Icon and by
       Small Icon).

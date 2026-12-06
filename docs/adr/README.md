@@ -37,3 +37,4 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0021](0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed | superseded by 0023 |
 | [0022](0022-control-strip-module-prototype.md) | Control Strip module, first prototype: Reload through an Apple event | accepted |
 | [0023](0023-check-the-device-at-insert-and-control-strip-menu.md) | Check the device when inserting; the Control Strip menu | accepted |
+| [0024](0024-disk-image-module-for-retro68.md) | One disk image with several files, made by a CMake module meant for Retro68 | accepted |

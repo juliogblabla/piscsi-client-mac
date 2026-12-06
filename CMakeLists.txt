@@ -1,4 +1,6 @@
-cmake_minimum_required(VERSION 3.10)
+# 3.14: cmake/DiskImage.cmake reads the files' sizes with file(SIZE),
+# added in CMake 3.14, to size the combined disk image.
+cmake_minimum_required(VERSION 3.14)
 project(piscsi-client-mac C)
 
 # Configure with the Retro68 toolchain file, e.g.:
@@ -201,3 +203,13 @@ add_custom_command(
     COMMENT "Building the Control Strip module"
     VERBATIM)
 add_custom_target(PiSCSIStrip_sdev ALL DEPENDS "PiSCSI Strip.dsk")
+
+# ---------------------------------------------------------------------------
+# One disk image with both: "PiSCSI Client.dsk" (cmake/DiskImage.cmake)
+
+include(cmake/DiskImage.cmake)
+add_disk_image(PiSCSIClient_dsk
+    OUTPUT  "PiSCSI Client.dsk"
+    VOLUME  PiSCSI
+    FILES   "${APP_TARGET}.bin" "PiSCSI Strip.bin"
+    DEPENDS ${APP_TARGET}_APPL PiSCSIStrip_sdev)

@@ -74,8 +74,8 @@ It was then tested on real hardware:
 ## Building
 
 You need [Retro68](https://github.com/autc04/Retro68) built for 68K (with
-Apple's Universal Interfaces), CMake, and a C++17 compiler with Boost
-(which Retro68 needs too) to build png2rez.
+Apple's Universal Interfaces), CMake 3.14 or later, and a C++17 compiler
+with Boost (which Retro68 needs too) to build png2rez.
 
 nanopb, PiSCSI (for its protocol definition) and png2rez (for the icons)
 are git submodules, so clone with `--recursive`:
@@ -102,9 +102,11 @@ cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=<Retro68-build>/toolchain/m68k-apple-
 cmake --build build
 ```
 
-The results are in `build/`: `PiSCSI.dsk` (a disk image for emulators),
-`PiSCSI.bin` (MacBinary) and `PiSCSI.APPL`, and the Control Strip module
-as `PiSCSI Strip.dsk` and `PiSCSI Strip.bin`.
+The results are in `build/`: `PiSCSI Client.dsk`, a disk image for
+emulators with both the application and the Control Strip module on it;
+the application alone as `PiSCSI.dsk`, `PiSCSI.bin` (MacBinary) and
+`PiSCSI.APPL`; and the module alone as `PiSCSI Strip.dsk` and
+`PiSCSI Strip.bin`.
 
 The protocol code is generated into `build/generated/`, and again
 whenever the `.proto` or `proto/piscsi_interface.options` changes.
