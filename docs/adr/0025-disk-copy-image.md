@@ -146,6 +146,8 @@ Tests:
   creator `dCpy`, data fork byte for byte the `.img`, a 286-byte empty
   resource fork. Decoded with `hcopy -m` onto a test volume, it became
   a `dImg/dCpy` file.
+- In QEMU, `PiSCSI Client.img.bin` decoded onto the Mac opened in Disk
+  Copy with no `hattrib` step (tested by the author on 2026-12-06).
 - ExternalProject without an install prefix gives CMake's CMP0225
   warning; the module passes one, as png2rez does.
 
@@ -158,4 +160,3 @@ Tests:
   Copy 4.2 image (the build stops with an error).
 - Bad: a C compiler for the development machine is needed (already
   needed for png2rez).
-- Bad: Disk Copy opening the MacBinary copy has to be checked in QEMU.
