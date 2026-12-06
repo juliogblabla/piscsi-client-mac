@@ -13,8 +13,8 @@ WHAT YOU NEED
 
 WHAT IS ON THIS DISK
 
-- PiSCSI: the application. Copy it to your hard disk.
-- PiSCSI Strip: a Control Strip module. To use it, drag it into the "Control Strip Modules" folder inside your System Folder, then restart.
+- PiSCSI: the application. Copy it to your hard disk. You need it even if you only use the Control Strip module: the module asks the application to do the work, and does not work without it.
+- PiSCSI Strip: a Control Strip module. To use it, drag it into the "Control Strip Modules" folder inside your System Folder, then restart. (No such folder? See "Where is my Control Strip Modules folder?" below.)
 - README for PiSCSI: this file.
 
 
@@ -30,6 +30,13 @@ If the drive already has a disc in it, first drag the disc's icon to the Trash i
 THE CONTROL STRIP MODULE
 
 Click PiSCSI's icon in the Control Strip to see a menu with your drives, the images for the selected drive, and Reload. Choose an image to insert it. The PiSCSI application does the work: it opens if it isn't running, and goes back behind your other windows when it is done.
+
+
+WHERE IS MY CONTROL STRIP MODULES FOLDER?
+
+On computers that are not a PowerBook, the System 7.5.3 installer does not install the Control Strip by default, so there is no "Control Strip Modules" folder in the System Folder. To install the Control Strip, open the Installer from your System 7.5.3 disks or CD, choose Custom Install, and select Control Strip in the list. After you restart, the Control Strip appears on the screen and the "Control Strip Modules" folder is in your System Folder.
+
+Remember to restart your computer after you drag PiSCSI Strip into the "Control Strip Modules" folder: the Control Strip reads its modules only when the computer starts up.
 
 
 MORE INFORMATION
