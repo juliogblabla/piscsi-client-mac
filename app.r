@@ -113,7 +113,7 @@ resource 'DITL' (kAboutDialogID) {
    the item numbers in constants.r. */
 
 resource 'DLOG' (kPrefsDialogID) {
-    { 0, 0, 184, 340 },
+    { 0, 0, 184, 370 },
     dBoxProc,                   /* plain modal box: no title bar */
     invisible,                  /* shown after setup in DoPreferences() */
     noGoAway,
@@ -123,39 +123,42 @@ resource 'DLOG' (kPrefsDialogID) {
     alertPositionMainScreen
 };
 
+/* Labels on the left (x 20-180, wide enough for "Password (optional)"
+   in the system font), fields and radio buttons on the right (from x
+   186-190). */
 resource 'DITL' (kPrefsDialogID) {
     {
-        /* kPrefsSave */          { 149, 250, 169, 320 },
+        /* kPrefsSave */          { 149, 280, 169, 350 },
         Button { enabled, "Save" };
 
-        /* kPrefsCancel */        { 149, 165, 169, 235 },
+        /* kPrefsCancel */        { 149, 195, 169, 265 },
         Button { enabled, "Cancel" };
 
-        /* kPrefsHostLabel */     { 20, 20, 36, 150 },
+        /* kPrefsHostLabel */     { 20, 20, 36, 180 },
         StaticText { disabled, "Hostname" };
 
-        /* kPrefsHostField */     { 20, 160, 36, 320 },
+        /* kPrefsHostField */     { 20, 190, 36, 350 },
         EditText { enabled, "" };
 
-        /* kPrefsPortLabel */     { 52, 20, 68, 150 },
+        /* kPrefsPortLabel */     { 52, 20, 68, 180 },
         StaticText { disabled, "Port" };
 
         /* the custom port, next to the "Custom:" radio button */
-        /* kPrefsPortField */     { 76, 240, 92, 300 },
+        /* kPrefsPortField */     { 76, 270, 92, 330 },
         EditText { enabled, "" };
 
-        /* kPrefsPasswordLabel */ { 108, 20, 124, 150 },
+        /* kPrefsPasswordLabel */ { 108, 20, 124, 180 },
         StaticText { disabled, "Password (optional)" };
 
-        /* kPrefsPasswordField */ { 108, 160, 124, 320 },
+        /* kPrefsPasswordField */ { 108, 190, 124, 350 },
         EditText { enabled, "" };
 
         /* The code turns these on and off (they don't do it themselves).
            6868 is kPiscsiDefaultPort in piscsi.h. */
-        /* kPrefsPortDefault */   { 51, 156, 69, 320 },
+        /* kPrefsPortDefault */   { 51, 186, 69, 350 },
         RadioButton { enabled, "Default (6868)" };
 
-        /* kPrefsPortCustom */    { 75, 156, 93, 235 },
+        /* kPrefsPortCustom */    { 75, 186, 93, 265 },
         RadioButton { enabled, "Custom:" };
     }
 };

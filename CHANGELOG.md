@@ -21,6 +21,11 @@ the `vers` resources in `app.r`.
   double-clicking one opens PiSCSI; open them in SimpleText with
   File > Open.
 
+### Fixed
+
+- Preferences: the "Password (optional)" label was cut to "Password";
+  the label column is wider.
+
 ## [0.9] - 2026-12
 
 First version.

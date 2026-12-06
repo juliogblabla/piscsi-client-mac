@@ -33,6 +33,7 @@ Before a release, go through this list with a fresh build.
 
 - [ ] With no "PiSCSI Prefs" file: the dialog opens with empty fields and
       "Default (6868)" selected.
+- [ ] All labels are shown in full ("Password (optional)" on one line).
 - [ ] Save, reopen: the values are kept. The file has no Port line for the
       default port and no Password line for an empty password.
 - [ ] Typing in the port field selects "Custom:". A custom port of 0, 70000
