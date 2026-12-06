@@ -31,3 +31,8 @@ disk image for emulators and the application.
   [ADR-0008](0008-own-string-helpers.md)).
 - The CMake target's name becomes the Mac file and volume name, so the
   target is called `PiSCSI`.
+
+Added on 2026-12-06: our own C files (not nanopb or its generated code)
+are compiled with `-Wall -Wextra`, and the build must have no warnings.
+Toolbox callbacks have fixed parameter lists, so a parameter a handler
+doesn't use is marked with a `(void)` cast.

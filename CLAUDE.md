@@ -8,7 +8,7 @@ architecture and [docs/adr/](docs/adr/README.md) for the decisions behind it.
 
 ```sh
 cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$HOME/Retro68-build/toolchain/m68k-apple-macos/cmake/retro68.toolchain.cmake
-cmake --build build      # must finish with no warnings
+cmake --build build      # must finish with no warnings (-Wall -Wextra)
 tests/run.sh             # host tests of piscsi.c
 ```
 

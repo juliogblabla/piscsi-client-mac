@@ -272,7 +272,7 @@ resource 'DITL' (kInsertDialogID) {
    alert, so that Cancel is both the default button (Return) and the
    cancel one (Esc, Cmd-.). ^0 and ^1 are set with ParamText. */
 resource 'DLOG' (kEjectDialogID) {
-    { 0, 0, 176, 420 },
+    { 0, 0, 214, 420 },
     dBoxProc,
     invisible,
     noGoAway,
@@ -285,22 +285,22 @@ resource 'DLOG' (kEjectDialogID) {
 /* Item order = kEjectCancel ... kEjectNote. */
 resource 'DITL' (kEjectDialogID) {
     {
-        /* kEjectCancel */      { 144, 320, 164, 400 },
+        /* kEjectCancel */      { 182, 320, 202, 400 },
         Button { enabled, "Cancel" };
 
-        /* kEjectForce */       { 144, 20, 164, 120 },
+        /* kEjectForce */       { 182, 20, 202, 120 },
         Button { enabled, "Force Eject" };
 
         /* kEjectIcon: the system's caution icon ('ICON' 2) */
         /* kEjectIcon */        { 12, 20, 44, 52 },
         Icon { disabled, 2 };
 
-        /* kEjectText */        { 12, 72, 72, 400 },
+        /* kEjectText */        { 12, 72, 94, 400 },
         StaticText { disabled, "^0 contains \0xD2^1\0xD3. To insert "
             "another image, click Cancel, drag the disk's icon to the "
             "Trash in the Finder, and try again." };
 
-        /* kEjectNote */        { 78, 72, 134, 400 },
+        /* kEjectNote */        { 100, 72, 172, 400 },
         StaticText { disabled, "Force Eject is not recommended: it "
             "removes the image without telling the Mac, which may still "
             "show the disk and ask for it again. Changes not yet saved "

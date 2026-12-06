@@ -148,6 +148,15 @@ target_link_libraries(${APP_TARGET} OpenTransport OpenTransportApp OpenTptInet)
 target_compile_options(${APP_TARGET} PRIVATE -ffunction-sections)
 set_target_properties(${APP_TARGET} PROPERTIES LINK_FLAGS "-Wl,-gc-sections")
 
+# Our own C files are compiled with GCC's common warnings (-Wall) and the
+# extra ones (-Wextra, which includes unused parameters), and the build
+# must finish with none. Only our files: nanopb and the code it generates
+# are not ours to change.
+set(OWN_C_SOURCES app.c prefs.c fetch.c piscsi.c insert.c pstr.c lists.c
+    strip.c)
+set_source_files_properties(${OWN_C_SOURCES} PROPERTIES
+    COMPILE_OPTIONS "-Wall;-Wextra")
+
 # Retro68's add_application only makes the compiled resources depend on
 # app.r itself. app.r also #includes constants.r, so add that
 # dependency: editing constants.r then recompiles the resources too.

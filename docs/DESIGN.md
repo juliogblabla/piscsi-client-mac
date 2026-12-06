@@ -325,6 +325,8 @@ author: version 0.9, then 0.95, in December 2026.
     brings itself to the front for the module's requests
     (`SetFrontProcess`), since `AEInteractWithUser` only notifies when
     the sender doesn't wait for a reply (ADR-0022).
+29. **Stricter warnings:** our C files are compiled with `-Wall -Wextra`
+    (ADR-0002); they built with none.
 
 ---
 
