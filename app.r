@@ -335,6 +335,14 @@ data 'ics#' (kPrefsIconID, purgeable) { $$read("prefs-ics.bin") };
 data 'ics4' (kPrefsIconID, purgeable) { $$read("prefs-ics4.bin") };
 data 'ics8' (kPrefsIconID, purgeable) { $$read("prefs-ics8.bin") };
 
+/* The Control Strip module file's icon family (ADR-0022). */
+data 'ICN#' (kStripFileIconID, purgeable) { $$read("strip-ICN.bin") };
+data 'icl4' (kStripFileIconID, purgeable) { $$read("strip-icl4.bin") };
+data 'icl8' (kStripFileIconID, purgeable) { $$read("strip-icl8.bin") };
+data 'ics#' (kStripFileIconID, purgeable) { $$read("strip-ics.bin") };
+data 'ics4' (kStripFileIconID, purgeable) { $$read("strip-ics4.bin") };
+data 'ics8' (kStripFileIconID, purgeable) { $$read("strip-ics8.bin") };
+
 /* The signature resource: its type is the application's creator code
  * (CREATOR in CMakeLists.txt, kAppCreator in constants.r), and the Finder shows its string in the
  * Get Info window. */
@@ -356,6 +364,12 @@ resource 'FREF' (kPrefsFREFID, purgeable) {
     'TEXT', 1, ""
 };
 
+/* The Control Strip module file ('sdev', with our creator) uses local
+   icon 2. */
+resource 'FREF' (kStripFREFID, purgeable) {
+    'sdev', 2, ""
+};
+
 /* The bundle ties it together for the Finder: for creator 'PiSC', local
  * icon 0 is the icon family kAppIconID and local icon 1 is kPrefsIconID;
  * local FREFs 0 and 1 are kAppFREFID and kPrefsFREFID. The Finder picks a
@@ -364,8 +378,8 @@ resource 'FREF' (kPrefsFREFID, purgeable) {
 resource 'BNDL' (kAppBNDLID, purgeable) {
     kAppCreator, 0,
     {
-        'ICN#', {0, kAppIconID, 1, kPrefsIconID},
-        'FREF', {0, kAppFREFID, 1, kPrefsFREFID}
+        'ICN#', {0, kAppIconID, 1, kPrefsIconID, 2, kStripFileIconID},
+        'FREF', {0, kAppFREFID, 1, kPrefsFREFID, 2, kStripFREFID}
     }
 };
 
@@ -381,7 +395,7 @@ resource 'SIZE' (-1) {
     dontGetFrontClicks,
     ignoreChildDiedEvents,
     is32BitCompatible,
-    notHighLevelEventAware,
+    isHighLevelEventAware,      /* Apple events (ADR-0022) */
     onlyLocalHLEvents,
     notStationeryAware,
     dontUseTextEditServices,

@@ -88,6 +88,25 @@ Before a release, go through this list with a fresh build.
       cut) and Force Eject; Force Eject ejects and reloads.
 - [ ] A type with no images: the "no images" message, button dimmed.
 
+### Control Strip module (prototype)
+
+Copy "PiSCSI Strip" (from `PiSCSI Strip.dsk`) into the System Folder's
+"Control Strip Modules" folder and restart.
+
+- [ ] The module file shows the strip icon in the Finder (by Icon and by
+      Small Icon).
+- [ ] The Control Strip shows PiSCSI's small icon, at every screen depth.
+- [ ] Clicking it shows a menu with Reload; clicking outside closes it.
+- [ ] Reload with PiSCSI running in the background: PiSCSI comes to the
+      front, reloads with its progress dialog, then the previous
+      application is in front again.
+- [ ] Reload with PiSCSI running in front, and with a PiSCSI dialog open
+      (the Reload waits until the dialog is closed).
+- [ ] Reload with PiSCSI not running: PiSCSI starts and reloads.
+- [ ] Reload with no PiSCSI application on any disk: a beep.
+- [ ] PiSCSI quits normally when choosing Shut Down or Restart in the
+      Finder (the quit Apple event).
+
 ### Other
 
 - [ ] About box: version from `vers` 1, all lines visible (the project

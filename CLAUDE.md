@@ -59,6 +59,11 @@ check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
   it. Change an icon by editing its PNG (exact size, 32x32 or 16x16; one
   PNG per depth, keep the masks in step); never check in generated icon
   data.
+- **strip.c is a code resource** (the Control Strip module, ADR-0022):
+  no global variables (state in the handle from `sdevInitModule`),
+  `RETRO68_RELOCATE()` first on every call, resources only at
+  `sdevInitModule`, and never wait inside it (`AESend` with
+  `kAENoReply`).
 - Comments explain the classic Toolbox for a learner; keep that style.
 
 ## Keeping the documents current

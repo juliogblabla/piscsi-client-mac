@@ -99,7 +99,8 @@ cmake --build build
 ```
 
 The results are in `build/`: `PiSCSI.dsk` (a disk image for emulators),
-`PiSCSI.bin` (MacBinary) and `PiSCSI.APPL`.
+`PiSCSI.bin` (MacBinary) and `PiSCSI.APPL`, and the Control Strip module
+(a prototype) as `PiSCSI Strip.dsk` and `PiSCSI Strip.bin`.
 
 The protocol code is generated into `build/generated/`, and again
 whenever the `.proto` or `proto/piscsi_interface.options` changes.

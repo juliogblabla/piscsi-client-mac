@@ -64,6 +64,7 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `fetch.c/.h` | Talking to the server: an asynchronous Open Transport state machine run from a progress dialog. Runs a list of requests (Reload, or Insert/Eject followed by Reload). |
 | `piscsi.c/.h` | The PiSCSI protocol without networking: building request frames and decoding results (with nanopb) into the text files. |
 | `insert.c/.h` | The Insert Image dialog: device pop-up menu, image list, eject message. |
+| `strip.c`, `strip.r` | The Control Strip module (prototype): a code resource of type `'sdev'` in its own file, "PiSCSI Strip"; it sends Apple events to the application. |
 | `volumes.c/.h` | The list of mounted volumes on SCSI devices, compared before Insert Image to decide whether to reload first. |
 | `pstr.c/.h` | Small string helpers (Pascal and C strings), setting long dialog texts, the error alert. |
 | `constants.r` | Resource IDs and dialog item numbers, shared by the Rez and C sources. |
@@ -234,6 +235,7 @@ was chosen and why, and the consequences. In short:
 | [0019](adr/0019-application-icons-with-png2rez.md) | Application icons from PNGs, converted by png2rez (submodule) during the build; creator `PiSC` | Icons drawn in ResEdit kept as hex; PNGs converted once and checked in |
 | [0020](adr/0020-preferences-files-creator-and-icon.md) | Preferences files: type `TEXT`, creator `PiSC`, own icon via `FREF` | Type `'pref'` or a private type; keep `ttxt`; a custom icon in each file |
 | [0021](adr/0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed (driver reference numbers -33 to -40) | Background volume watch with a silent Reload; periodic server polling; always reload; trap patches |
+| [0022](adr/0022-control-strip-module-prototype.md) | Control Strip module prototype: Reload through a custom Apple event (proposed) | A request file polled by the app; launching the app with a document |
 
 ---
 
@@ -305,6 +307,9 @@ author: version 0.9, then 0.95, in December 2026.
 26. **Version 0.95:** the icons, the About box icon, the preferences
     files' icon and creator, the reload before Insert Image, and the
     wider Preferences labels.
+27. **Control Strip module prototype:** a flat code resource built with
+    Retro68, a pop-up menu with Reload that sends a custom Apple event;
+    the application handles Apple events (ADR-0022).
 
 ---
 

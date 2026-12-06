@@ -6,6 +6,14 @@ the `vers` resources in `app.r`.
 
 ## [Unreleased]
 
+### Added
+
+- Control Strip module "PiSCSI Strip" (prototype): PiSCSI's icon in the
+  Control Strip, with a menu whose Reload item asks the application to
+  reload (starting it if needed).
+- The application handles Apple events: the four required ones (so it
+  quits properly at shutdown) and the module's Reload.
+
 ## [0.95] - 2026-12
 
 ### Added

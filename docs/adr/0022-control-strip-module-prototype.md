@@ -1,0 +1,72 @@
+---
+status: proposed
+date: 2026-12-05
+---
+
+# ADR-0022: Control Strip module, first prototype: Reload through an Apple event
+
+## Context and problem
+
+The project's goal is one-click access from any application
+([ADR-0004](0004-no-global-menu.md)). System 7.5's Control Strip is a
+supported way to get there: a module is a code resource of type `'sdev'`
+that the Control Strip loads and calls (Apple Technical Note OS 06,
+"Control Strip Modules"). The planned module shows a pop-up menu of
+devices and images read from the text files in the Preferences folder
+([ADR-0007](0007-text-files-as-data-store.md)), but it must not do the
+networking itself: it has to ask the application.
+
+This prototype checks the risky parts before the design is settled:
+building an `'sdev'` with Retro68, and a module asking the application to
+do something.
+
+## Considered options
+
+How the module asks the application:
+
+- **A custom Apple event, sent with `AESend`; if the application isn't
+  running, `LaunchApplication` with the event as its first event**
+- A "request" file in the Preferences folder that the application polls
+- Launching the application with a document
+
+## Decision
+
+Chosen, for the prototype: **a custom Apple event**, class `'PiSC'` (the
+creator code), ID `'Rlod'` (Reload).
+
+- The module ("PiSCSI Strip", `strip.c` and `strip.r`) shows PiSCSI's
+  small icon; a click shows a pop-up menu (`SBTrackPopupMenu`) with one
+  item, Reload.
+- It sends the event to the application with signature `'PiSC'`, with
+  `kAENoReply` (no waiting inside the module, which the technote warns
+  could re-enter it) and `kAECanInteract | kAECanSwitchLayer`. If no such
+  process exists, it finds the application in the desktop database
+  (`PBDTGetAPPL`) and starts it with the event coerced to
+  `typeAppParameters` as `launchAppParameters`.
+- The application is now high-level-event aware (`SIZE`), handles the
+  four required Apple events, and on `'Rlod'` comes to the front
+  (`AEInteractWithUser`), runs the usual Reload with its progress dialog,
+  then gives the front back to the previous application.
+- Built as in Retro68's WDEF and SystemExtension samples: flat code
+  (`-Wl,--mac-flat`), entry point `StripMain` (`-Wl,-eSTRIPMAIN`),
+  `RETRO68_RELOCATE()` on every call, no global variables (the state is in
+  the handle returned by `sdevInitModule`), icons loaded and detached at
+  initialization. The code is kept locked (`sdevKeepModuleLocked`).
+- The module file is type `'sdev'`, creator `'PiSC'`; its Finder icon (the
+  strip PNGs) comes from an `FREF` for `'sdev'` in the application's
+  `BNDL`. It is built as `PiSCSI Strip.dsk` / `.bin`.
+
+The full design (devices and images in the menu, Insert, detecting
+out-of-date data) is still being discussed and will be recorded when it is
+decided.
+
+## Consequences
+
+- Good: tests the build of a code resource and the module-to-application
+  path with very little code.
+- Bad: the application comes to the front briefly for every request (a
+  silent background Reload would need fetch.c's state machine to run
+  without its dialog).
+- When PiSCSI is started by the module it stays in front afterwards (the
+  previous application isn't known at that point).
+- The module and the application are on separate disk images for now.

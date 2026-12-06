@@ -75,8 +75,30 @@
 #define kAppFREFID          128     /* 'FREF': the application file */
 #define kAppBNDLID          128     /* 'BNDL' */
 
+/* Apple events between the Control Strip module and the application
+   (ADR-0022): our own event class (the creator code, by convention) and
+   event IDs. */
+#define kPiscsiEventClass   kAppCreator
+#define kPiscsiReloadEvent  'Rlod'      /* File > Reload */
+
 /* The preferences files' icon ('TEXT' files with creator kAppCreator) */
 #define kPrefsIconID        129     /* icon family, like kAppIconID */
 #define kPrefsFREFID        129     /* 'FREF': type 'TEXT' */
+
+/* The Control Strip module file's icon (type 'sdev', creator kAppCreator) */
+#define kStripFileIconID    130     /* icon family, like kAppIconID */
+#define kStripFREFID        130     /* 'FREF': type 'sdev' */
+
+/* ---- Control Strip module (strip.c, strip.r) ---- */
+/* Apple's Control Strip technote asks modules to use resource IDs
+   256-32767. */
+#define kStripCodeID        256     /* 'sdev': the module's code */
+#define kStripIconID        256     /* 'ics#' 'ics4' 'ics8': shown in the
+                                       Control Strip (PiSCSI's small icon) */
+#define kStripMenuID        29512   /* the pop-up menu. It is put in the
+                                       menu list of whatever application
+                                       is in front, so its ID must not
+                                       clash with that application's
+                                       menus: an unusual number */
 
 #endif

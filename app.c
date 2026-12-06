@@ -11,6 +11,8 @@
  *   - Protobuf requests to a PiSCSI server over Open Transport, with a
  *     progress dialog (fetch.c, piscsi.c)
  *   - A dialog with a pop-up menu and a List Manager list (insert.c)
+ *   - Apple events: the four required ones, and our own Reload event,
+ *     sent by the Control Strip module (strip.c)
  *
  * Resources live in app.r.
  */
@@ -28,6 +30,8 @@
 #include <Sound.h>
 #include <Resources.h>
 #include <Icons.h>
+#include <AppleEvents.h>
+#include <Processes.h>
 
 #include "prefs.h"
 #include "pstr.h"
@@ -287,6 +291,95 @@ static void DoInsertCommand(void)
     DoInsertImage();
 }
 
+/* ------------------------------------------------------------------ */
+/* Apple events (ADR-0022)                                             */
+/*
+ * An Apple event is a message from another program (or the system) to
+ * this application. Since 'SIZE' says isHighLevelEventAware, the system
+ * sends them as kHighLevelEvent events, and AEProcessAppleEvent calls
+ * the handler installed for the event's class and ID. A System 7
+ * application that accepts them must handle the four "required" events:
+ * open application, open documents, print documents and quit.
+ */
+
+/* Open application: sent when the app is launched without documents. */
+static pascal OSErr HandleOpenApp(const AppleEvent *event, AppleEvent *reply,
+                                  long refCon)
+{
+    (void)event; (void)reply; (void)refCon;
+    return noErr;
+}
+
+/* Open documents: sent when the user double-clicks one of our files (the
+   text files in the Preferences folder have our creator, ADR-0020).
+   There is nothing to open them in; accept and ignore them. */
+static pascal OSErr HandleOpenDocs(const AppleEvent *event, AppleEvent *reply,
+                                   long refCon)
+{
+    (void)event; (void)reply; (void)refCon;
+    return noErr;
+}
+
+/* Print documents: not supported. */
+static pascal OSErr HandlePrintDocs(const AppleEvent *event, AppleEvent *reply,
+                                    long refCon)
+{
+    (void)event; (void)reply; (void)refCon;
+    return errAEEventNotHandled;
+}
+
+/* Quit: sent at shutdown or restart, among others. */
+static pascal OSErr HandleQuit(const AppleEvent *event, AppleEvent *reply,
+                               long refCon)
+{
+    (void)event; (void)reply; (void)refCon;
+    gQuit = true;
+    return noErr;
+}
+
+/* Our Reload event, sent by the Control Strip module when the user
+   chooses Reload in its menu. The Reload needs the progress dialog, and
+   a background application must not show windows: AEInteractWithUser
+   brings this application to the front (the module sent the event with
+   kAECanInteract and kAECanSwitchLayer). Afterwards, the application
+   that was in front gets the front back, so the user stays where they
+   were. */
+static pascal OSErr HandleReload(const AppleEvent *event, AppleEvent *reply,
+                                 long refCon)
+{
+    ProcessSerialNumber front, me;
+    Boolean             same;
+    OSErr               err;
+
+    (void)event; (void)reply; (void)refCon;
+    GetFrontProcess(&front);
+    GetCurrentProcess(&me);
+
+    err = AEInteractWithUser(kAEDefaultTimeout, NULL, NULL);
+    if (err != noErr)
+        return err;
+
+    DoReload();
+
+    if (SameProcess(&front, &me, &same) == noErr && !same)
+        SetFrontProcess(&front);
+    return noErr;
+}
+
+static void InstallAppleEventHandlers(void)
+{
+    AEInstallEventHandler(kCoreEventClass, kAEOpenApplication,
+                          NewAEEventHandlerUPP(HandleOpenApp), 0, false);
+    AEInstallEventHandler(kCoreEventClass, kAEOpenDocuments,
+                          NewAEEventHandlerUPP(HandleOpenDocs), 0, false);
+    AEInstallEventHandler(kCoreEventClass, kAEPrintDocuments,
+                          NewAEEventHandlerUPP(HandlePrintDocs), 0, false);
+    AEInstallEventHandler(kCoreEventClass, kAEQuitApplication,
+                          NewAEEventHandlerUPP(HandleQuit), 0, false);
+    AEInstallEventHandler(kPiscsiEventClass, kPiscsiReloadEvent,
+                          NewAEEventHandlerUPP(HandleReload), 0, false);
+}
+
 static void DoMenuCommand(long menuResult)
 {
     short menuID = HiWord(menuResult);
@@ -353,6 +446,14 @@ static void EventLoop(void)
             if (event.modifiers & cmdKey)
                 DoMenuCommand(MenuKey((char)(event.message & charCodeMask)));
             break;
+
+        case kHighLevelEvent:
+            /* An Apple event: calls the matching handler above. Only
+               here, in the main loop, never inside a dialog: ModalDialog
+               leaves high-level events in the queue, so a Reload from the
+               Control Strip waits until any dialog is closed. */
+            AEProcessAppleEvent(&event);
+            break;
         }
     }
 }
@@ -360,6 +461,7 @@ static void EventLoop(void)
 int main(void)
 {
     InitToolbox();
+    InstallAppleEventHandlers();
     SetUpMenus();
     EventLoop();
     FetchShutdown();

@@ -93,6 +93,14 @@ png2rez_convert(INPUT icons/prefs-16px-1bit.png NAME prefs TYPES ics  OUTPUTS IC
 png2rez_convert(INPUT icons/prefs-16px-4bit.png NAME prefs TYPES ics4 OUTPUTS ICON_FILES)
 png2rez_convert(INPUT icons/prefs-16px-8bit.png NAME prefs TYPES ics8 OUTPUTS ICON_FILES)
 
+# The Control Strip module file's icon (ADR-0022).
+png2rez_convert(INPUT icons/strip-32px-1bit.png NAME strip TYPES ICN  OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/strip-32px-4bit.png NAME strip TYPES icl4 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/strip-32px-8bit.png NAME strip TYPES icl8 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/strip-16px-1bit.png NAME strip TYPES ics  OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/strip-16px-4bit.png NAME strip TYPES ics4 OUTPUTS ICON_FILES)
+png2rez_convert(INPUT icons/strip-16px-8bit.png NAME strip TYPES ics8 OUTPUTS ICON_FILES)
+
 # ---------------------------------------------------------------------------
 
 # CREATOR is the application's signature: a four-character code that ties
@@ -151,3 +159,36 @@ add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/app.r.rsrc.bin
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/constants.r ${ICON_FILES}
     APPEND)
+
+# ---------------------------------------------------------------------------
+# The Control Strip module, "PiSCSI Strip" (ADR-0022)
+#
+# A Control Strip module is not an application but a code resource of type
+# 'sdev', in a file of type 'sdev' that goes into the System Folder's
+# "Control Strip Modules" folder. As in Retro68's WDEF and SystemExtension
+# samples, strip.c is linked as one flat piece of code (--mac-flat) whose
+# entry point is StripMain (-e; Retro68 gives Pascal functions upper-case
+# symbol names), and Rez puts it into the file as the 'sdev' resource
+# (strip.r), with the icon shown in the strip.
+
+add_executable(PiSCSIStrip strip.c)
+set_target_properties(PiSCSIStrip PROPERTIES
+    OUTPUT_NAME PiSCSIStrip.flt
+    LINK_FLAGS "-Wl,--mac-flat -Wl,-eSTRIPMAIN -Wl,-gc-sections")
+target_compile_options(PiSCSIStrip PRIVATE -ffunction-sections)
+
+# Rez runs in the build directory, where the flat code and the converted
+# icons are, and writes the module as MacBinary and as a disk image with
+# the file on it (type 'sdev', creator PiSC: kAppCreator in constants.r).
+add_custom_command(
+    OUTPUT  "PiSCSI Strip.bin" "PiSCSI Strip.dsk"
+    COMMAND ${REZ} -I${REZ_INCLUDE_PATH} -I${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/strip.r
+            -o "PiSCSI Strip.bin" --cc "PiSCSI Strip.dsk"
+            -t sdev -c PiSC
+    DEPENDS PiSCSIStrip ${CMAKE_CURRENT_SOURCE_DIR}/strip.r
+            ${CMAKE_CURRENT_SOURCE_DIR}/constants.r ${ICON_FILES}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    COMMENT "Building the Control Strip module"
+    VERBATIM)
+add_custom_target(PiSCSIStrip_sdev ALL DEPENDS "PiSCSI Strip.dsk")

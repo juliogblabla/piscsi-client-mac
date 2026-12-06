@@ -35,3 +35,4 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0019](0019-application-icons-with-png2rez.md) | Application icons from PNG files, converted by png2rez | accepted |
 | [0020](0020-preferences-files-creator-and-icon.md) | Preferences files with PiSCSI's creator and their own icon | accepted |
 | [0021](0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed | accepted |
+| [0022](0022-control-strip-module-prototype.md) | Control Strip module, first prototype: Reload through an Apple event | proposed |
