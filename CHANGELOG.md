@@ -10,9 +10,6 @@ the `vers` resources in `version.r`.
 
 ### Added
 
-- The Control Strip module shows its version in the Finder's Get Info
-  window, the same as the application's.
-
 - Control Strip module "PiSCSI Strip": PiSCSI's icon in the Control
   Strip. Its menu lists the removable devices (choose one; the choice is
   kept across restarts), that device's images (choose one to insert it)
@@ -22,13 +19,15 @@ the `vers` resources in `version.r`.
   quits properly at shutdown) and the module's Reload and Insert.
 - Insert Image…: a Force Eject button at the bottom left, enabled when
   the drive has a disc; it asks first, with a warning.
-- The build also makes `PiSCSI Client.dsk`, one disk image with both the
-  application and the Control Strip module, and the same as a Disk Copy
-  4.2 image, `PiSCSI Client.img` (and `PiSCSI Client.img.bin`, in
+- The build also makes `PiSCSI Client.dsk`, one disk image with the
+  application, the Control Strip module and the read-me, and the same as
+  a Disk Copy 4.2 image, `PiSCSI Client.img` (and `PiSCSI Client.img.bin`, in
   MacBinary, with Disk Copy's type and creator).
 - A read-me on the disk images, "README for PiSCSI", which opens in
   SimpleText: what the application and the module are, how to install
   them and get started.
+- The Control Strip module shows its version in the Finder's Get Info
+  window, the same as the application's.
 
 ### Changed
 
