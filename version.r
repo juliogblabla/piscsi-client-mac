@@ -14,8 +14,9 @@
  * version, 4 bits each). The Finder and the About box show the strings,
  * not the numbers.
  *
- * To release a version, edit the four strings and the two numbers here
- * (and CHANGELOG.md).
+ * To release a version, edit the four strings and the two numbers here,
+ * CHANGELOG.md, and the version line at the top of
+ * docs/README for PiSCSI.txt.
  */
 #ifndef VERSION_R
 #define VERSION_R

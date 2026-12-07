@@ -1,4 +1,8 @@
-README for PiSCSI
+README for PiSCSI Client
+
+Version 1.0 - December 2026
+Created by Julio Gerchman
+https://github.com/juliogblabla/piscsi-client-mac
 
 PiSCSI Client for Macintosh inserts a disk image into a PiSCSI emulated drive (such as its CD-ROM drive) right from your Mac, without a web browser.
 
