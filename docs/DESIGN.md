@@ -14,7 +14,7 @@ This document describes how the PiSCSI Client for Macintosh
 The [tools](#5-tools) used, including the AI assistant, are listed at the
 end.
 
-Version described: 0.95 (December 2026).
+Version described: 1.0 (December 2026).
 
 ---
 
@@ -71,18 +71,19 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `strip.c`, `strip.r` | The Control Strip module: a code resource of type `'sdev'` in its own file, "PiSCSI Strip"; its menu sends Apple events to the application. |
 | `pstr.c/.h` | Small string helpers (Pascal and C strings), setting long dialog texts, the error alert. |
 | `constants.r` | Resource IDs and dialog item numbers, shared by the Rez and C sources. |
-| `app.r` | All resources: menus, dialogs, alerts, the pop-up control, `vers`, `SIZE`, the icon family and the Finder's `BNDL`/`FREF`. |
+| `app.r` | The application's resources: menus, dialogs, alerts, the pop-up control, `SIZE`, the icon family and the Finder's `BNDL`/`FREF`. |
+| `version.r` | The `vers` resources (the version), included by `app.r` and `strip.r`. |
 | `icons/` | The application and preferences icons as PNG files, one per size and depth, converted by png2rez during the build. |
 | `proto/` | Our nanopb options for PiSCSI's `piscsi_interface.proto`. |
 | `third_party/piscsi/` | PiSCSI, a git submodule pinned to commit 485298f, for its `proto/piscsi_interface.proto`. |
 | `third_party/nanopb/` | nanopb 0.4.9.3 (zlib license), a git submodule pinned to the `nanopb-0.4.9.3` tag. |
 | `third_party/png2rez/` | png2rez (GPL-3.0-or-later, a build tool only), a git submodule pinned to commit 67f0fa9: converts the icon PNGs into resources. |
-| `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protocol code with nanopb into `build/generated/`, and converts the icons with png2rez. |
+| `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protobuf code with nanopb into `build/generated/`, and converts the icons with png2rez. |
 | `cmake/DiskImage.cmake` | `add_disk_image`: a disk image with several Mac files (MacBinary), as a raw `.dsk` sized to fit as Rez does, or as a Disk Copy 4.2 image; made with Retro68's hfsutils. Used for `PiSCSI Client.dsk` and `.img`; written to be contributed to Retro68 (ADR-0024, ADR-0025). |
 | `cmake/SimpleTextFile.cmake` | `add_simpletext_file`: a text file from the source tree as a SimpleText document (`TEXT`/`ttxt`, CR line endings) in MacBinary, written by Rez. Used for the read-me; written to be contributed to Retro68 (ADR-0026). |
 | `docs/README for PiSCSI.txt` | The read-me on the disk image (ASCII, one paragraph per line). |
 | `tools/dsk2img/` | A small C program for the development machine: converts a raw floppy-sized `.dsk` into a Disk Copy 4.2 image. Built by DiskImage.cmake (ADR-0025). |
-| `tests/` | Host tests of the protocol code against Google's Protobuf library (`tests/run.sh`). See [TESTING.md](TESTING.md). |
+| `tests/` | Host tests of the protobuf code against Google's Protobuf library (`tests/run.sh`). See [TESTING.md](TESTING.md). |
 | `docs/` | This document, the [decision records](adr/README.md) and the [test checklist](TESTING.md). |
 | `CLAUDE.md` | Instructions for AI coding assistants working on this project. |
 
@@ -240,7 +241,7 @@ was chosen and why, and the consequences. In short:
 | [0015](adr/0015-naming.md) | PiSCSI / piscsi-client-mac | Keeping "testmenu" |
 | [0016](adr/0016-nanopb-as-git-submodule.md) | nanopb as a git submodule, pinned to 0.4.9.3 | A trimmed copy, `git subtree`, CMake `FetchContent` |
 | [0017](adr/0017-piscsi-proto-from-submodule.md) | PiSCSI (for its .proto) as a git submodule | A copy with a provenance README and update script; sparse checkout |
-| [0018](adr/0018-generate-protocol-code-in-the-build.md) | Generate the protocol code during the build (custom command) | Checked-in code with a regenerate target; nanopb's CMake module |
+| [0018](adr/0018-generate-protobuf-code-in-the-build.md) | Generate the protobuf code during the build (custom command) | Checked-in code with a regenerate target; nanopb's CMake module |
 | [0019](adr/0019-application-icons-with-png2rez.md) | Application icons from PNGs, converted by png2rez (submodule) during the build; creator `PiSC` | Icons drawn in ResEdit kept as hex; PNGs converted once and checked in |
 | [0020](adr/0020-preferences-files-creator-and-icon.md) | Preferences files: type `TEXT`, creator `PiSC`, own icon via `FREF` | Type `'pref'` or a private type; keep `ttxt`; a custom icon in each file |
 | [0021](adr/0021-reload-before-insert-when-scsi-volumes-change.md) | Reload before Insert Image when the SCSI volumes changed (driver reference numbers -33 to -40); superseded by 0023 | Background volume watch with a silent Reload; periodic server polling; always reload; trap patches |
@@ -255,7 +256,7 @@ was chosen and why, and the consequences. In short:
 ## 4. Development log
 
 The app grew in small steps, each built and tested in an emulator by the
-author: version 0.9, then 0.95, in December 2026.
+author: version 0.9, then 0.95, then 1.0, in December 2026.
 
 1. **Skeleton ("testmenu").** Apple menu with About ("Hello world!"), File
    menu with Preferences (modal, no title bar, Hostname and Port) and Quit.
@@ -303,7 +304,7 @@ author: version 0.9, then 0.95, in December 2026.
     (which was checked to be identical to upstream) (ADR-0016).
 20. **PiSCSI as a git submodule** for its `.proto`, pinned to the commit
     the copy came from (checked identical) (ADR-0017).
-21. **Protocol code generated during the build** by a CMake custom command;
+21. **Protobuf code generated during the build** by a CMake custom command;
     `generated/` and `generate_proto.sh` removed (ADR-0018).
 22. **Application icon:** PNGs drawn per size and depth, converted into
     the icon family by png2rez (a git submodule) during the build;
@@ -347,6 +348,9 @@ author: version 0.9, then 0.95, in December 2026.
     cmake/SimpleTextFile.cmake (`add_simpletext_file`): line endings
     converted to CR, then Rez writes MacBinary with type `TEXT` and
     creator `ttxt`. Also meant for Retro68 (ADR-0026).
+32. **Version 1.0:** the Control Strip module with its menu of devices
+    and images, the device check and Force Eject warning at Insert, and
+    the disk images with the application, the module and the read-me.
 
 ---
 
@@ -381,8 +385,8 @@ How it was used:
 - **Explaining** the Toolbox and answering "is there a standard way?"
   questions (several decisions above came from those).
 - **Research subagents** that read PiSCSI's source on GitHub to find out
-  the protocol and the exact server behavior (INSERT, EJECT).
-- **Host-side tests:** the protocol code compiled for the development Mac
+  the PiSCSI protocol and the exact server behavior (INSERT, EJECT).
+- **Host-side tests:** the protobuf code compiled for the development Mac
   and checked against Google's Protobuf library. They started in a
   temporary folder and are now in `tests/`.
 - **What it could not do:** run the app. All UI and network testing was

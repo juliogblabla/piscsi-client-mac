@@ -2,11 +2,16 @@
 
 All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-the `vers` resources in `app.r`.
+the `vers` resources in `version.r`.
 
 ## [Unreleased]
 
+## [1.0] - 2026-12
+
 ### Added
+
+- The Control Strip module shows its version in the Finder's Get Info
+  window, the same as the application's.
 
 - Control Strip module "PiSCSI Strip": PiSCSI's icon in the Control
   Strip. Its menu lists the removable devices (choose one; the choice is

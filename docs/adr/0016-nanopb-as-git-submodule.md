@@ -44,5 +44,5 @@ generator when it runs and is ignored by nanopb's own `.gitignore`).
 - Bad: GitHub's "Download ZIP" doesn't include submodules; a ZIP download
   needs nanopb 0.4.9.3 added to `third_party/nanopb` by hand.
 - To upgrade: `git -C third_party/nanopb checkout <new tag>`, build (the
-  protocol code is regenerated, see ADR-0018), run `tests/run.sh`, commit
+  protobuf code is regenerated, see ADR-0018), run `tests/run.sh`, commit
   the submodule, and update this ADR (or supersede it).

@@ -11,7 +11,6 @@
 #include "Controls.r"
 #include "ControlDefinitions.r"
 #include "Processes.r"
-#include "MacTypes.r"          /* 'vers' */
 #include "Finder.r"            /* 'FREF', 'BNDL' */
 
 /* ---------------- Menus ---------------- */
@@ -335,30 +334,9 @@ resource 'MENU' (kInsertDeviceMenuID) {
 
 /* ---------------- Version ---------------- */
 
-/* 'vers' 1 is the application's version: the Finder's Get Info window
-   shows the long version string, and the About box shows it too.
-   'vers' 2 is the version of the package the application belongs to;
-   Get Info shows its long string under the name.
-
-   The numeric version is in BCD: 0x00, 0x95 = 0.9.5 (the second byte
-   holds the minor version and the bug fix version, 4 bits each), the
-   closest form of "0.95". The Finder and the About box show the
-   strings, not the numbers. */
-resource 'vers' (1) {
-    0x00, 0x95,
-    release, 0x00,
-    0,                          /* region code: 0 = US */
-    "0.95",
-    "0.95 \0xD0 December 2026"   /* \0xD0 = en dash in MacRoman */
-};
-
-resource 'vers' (2) {
-    0x00, 0x95,
-    release, 0x00,
-    0,
-    "0.95",
-    "PiSCSI Client for Macintosh 0.95"
-};
+/* The 'vers' resources are in version.r, shared with the Control Strip
+   module (strip.r), so the version is written in one place. */
+#include "version.r"
 
 /* ---------------- Finder: the application's icon ---------------- */
 

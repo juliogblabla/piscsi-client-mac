@@ -35,7 +35,7 @@ commit 67f0fa9, like nanopb and PiSCSI ([ADR-0016](0016-nanopb-as-git-submodule.
 
 - The PNGs are checked in under `icons/` (`app-<size>px-<depth>bit.png`).
   The PNGs are the source; generated resource data is never checked in
-  (as for the protocol code, [ADR-0018](0018-generate-protocol-code-in-the-build.md)).
+  (as for the protobuf code, [ADR-0018](0018-generate-protobuf-code-in-the-build.md)).
 - `CMakeLists.txt` includes png2rez's CMake module and calls
   `png2rez_convert` once per PNG, with one resource type each, because
   every depth was drawn by hand. The module first builds png2rez itself

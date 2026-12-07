@@ -41,3 +41,8 @@ icon. The alternative, an "Icon" item inside the alert, draws only the
 
 - Releasing a version means editing the two `vers` resources and
   CHANGELOG.md.
+
+Changed on 2026-12-06 (version 1.0): the two `vers` resources moved from
+app.r to version.r, which app.r and strip.r both include, so the Control
+Strip module shows the same version in Get Info as the application.
+They are still written in one place.

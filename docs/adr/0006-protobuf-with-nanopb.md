@@ -35,5 +35,5 @@ and threads.
   type names.
 - Python (protobuf, grpcio-tools) is needed only to regenerate the code
   and to run the host tests; the generated files are checked in.
-  (Changed by [ADR-0018](0018-generate-protocol-code-in-the-build.md): the
+  (Changed by [ADR-0018](0018-generate-protobuf-code-in-the-build.md): the
   code is now generated during the build, which needs Python.)

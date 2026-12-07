@@ -1,5 +1,5 @@
 #!/bin/sh
-# Host tests for the PiSCSI protocol code (piscsi.c + nanopb).
+# Host tests for the PiSCSI protobuf code (piscsi.c + nanopb).
 #
 # Generates the nanopb C code and the Python Protobuf module from PiSCSI's
 # piscsi_interface.proto (in the third_party/piscsi submodule), builds

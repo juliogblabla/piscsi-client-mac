@@ -4,24 +4,21 @@ Insert a CD in your PiSCSI emulated SCSI CD directly from your classic Mac!
 Client application for [PiSCSI](https://github.com/PiSCSI/piscsi) (formerly
 known as RaSCSI) on classic Apple Macintosh 68k computers.
 
-The goal is a global menu that lists the available images and inserts one
-with a single click, without using a browser. Today it is an ordinary application, **PiSCSI**, that
-does the same from its File menu; the global menu is planned (see
-[ADR-0004](docs/adr/0004-no-global-menu.md)).
+It comes as two pieces: the application, **PiSCSI**, and a Control Strip
+module, **PiSCSI Strip**. With the module, inserting an image is a single
+click away in any application, without a web browser.
 
-## What it does (version 0.95)
+## What it does (version 1.0)
 
 - **Reload (⌘R):** gets the removable devices and the image files from the
   PiSCSI server.
 - **Insert Image… (⌘I):** pick a removable device (such as the emulated
-  CD-ROM drive) and an image of the same type, and insert it. If the drive
-  already has a disc, eject it on the Mac first, or use **Force Eject**.
-  Insert checks the drive first, so a disc ejected in the Finder needs no
-  Reload.
+  CD-ROM drive) and an image of the same type, and insert it. If the
+  drive still has a disc, a warning explains how to eject it in the
+  Finder; **Force Eject** is there for when that isn't possible.
 - **Control Strip module "PiSCSI Strip":** insert an image from any
-  application. Its menu lists the devices, the selected device's images,
-  and Reload; copy it into the System Folder's "Control Strip Modules"
-  folder.
+  application, with a single click. Its menu lists the devices, the
+  selected device's images, and Reload.
 - **Preferences… (⌘,):** the PiSCSI host name or IP address, the port
   (default 6868) and the password, if the server needs one.
 
@@ -29,13 +26,19 @@ does the same from its File menu; the global menu is planned (see
 
 Taken in QEMU, running System 7.5.3.
 
+**Control Strip module:** the devices (a bullet marks the selected
+one), its images, and Reload, from any application.
+
+![The Control Strip with PiSCSI's icon and its menu: device 4:0 SCCD, four CD images and Reload](docs/images/screenshot-control-strip.png)
+
 **Insert Image:** choose a device and an image of its type.
 
-![The Insert Image dialog, with device 4:0 SCCD and a list of CD images](docs/images/screenshot-insert-image.png)
+![The Insert Image dialog, with device 4:0 SCCD, a list of CD images, the Force Eject button dimmed at the bottom left, and Cancel and Insert at the bottom right](docs/images/screenshot-insert-image.png)
 
-**Force Eject:** when the drive already has a disc.
+**Force Eject warning:** when the drive still has a disc, Insert explains
+how to eject it in the Finder, and why Force Eject is not recommended.
 
-![The Insert Image dialog for a drive that contains a disc, with the Force Eject button](docs/images/screenshot-force-eject.png)
+![The warning that drive 4:0 SCCD contains an image, with Force Eject at the left and Cancel as the default button](docs/images/screenshot-force-eject.png)
 
 **Preferences:**
 
@@ -43,7 +46,7 @@ Taken in QEMU, running System 7.5.3.
 
 **About box:**
 
-![The About box, with the PiSCSI icon, version 0.95, copyright, project page and credits](docs/images/screenshot-about.png)
+![The About box, with the PiSCSI icon, version 1.0, copyright, project page and credits](docs/images/screenshot-about.png)
 
 ## Requirements
 
@@ -51,6 +54,29 @@ Taken in QEMU, running System 7.5.3.
   Transport needs a 68030 or later.
 - A PiSCSI on the same network, with its remote interface enabled (TCP port
   6868 by default).
+- For the module: the Control Strip. System 7.5.3 installs it on
+  PowerBooks; on other Macs, choose it in the Installer's Custom Install.
+
+## Installing
+
+Get `PiSCSI Client.img.bin`, a Disk Copy image in MacBinary form (from
+the project's GitHub releases, or from the build: see Building), and
+decode it on the Mac (StuffIt Expander does it), or copy it onto a disk
+image from a modern computer with hfsutils' `hcopy -m`. Open the decoded
+`PiSCSI Client.img` in Disk Copy to mount the "PiSCSI" disk. It holds:
+
+- **PiSCSI**, the application: copy it to the hard disk. The module needs
+  it too.
+- **PiSCSI Strip**, the Control Strip module: drag it into the
+  "Control Strip Modules" folder in the System Folder, then restart (the
+  Control Strip reads its modules only at startup).
+- **README for PiSCSI**, a SimpleText document with these steps.
+
+Then open PiSCSI, enter the PiSCSI's address in Preferences, and choose
+Reload.
+
+For emulators that take floppy disk images, `PiSCSI Client.dsk` is the same
+disk as a raw HFS image.
 
 ## Development and testing setup
 
@@ -74,10 +100,12 @@ It was then tested on real hardware:
 ## Building
 
 You need [Retro68](https://github.com/autc04/Retro68) built for 68K (with
-Apple's Universal Interfaces), CMake 3.14 or later, and a C++17 compiler
-with Boost (which Retro68 needs too) to build png2rez.
+Apple's Universal Interfaces), CMake 3.14 or later, and a C and C++17
+compiler with Boost for your computer (which Retro68 needs too): the
+build makes two small tools with it, png2rez and dsk2img. The disk images
+are made with hfsutils, which Retro68 builds along with its toolchain.
 
-nanopb, PiSCSI (for its protocol definition) and png2rez (for the icons)
+nanopb, PiSCSI (for its protobuf definition) and png2rez (for the icons)
 are git submodules, so clone with `--recursive`:
 
 ```sh
@@ -87,7 +115,7 @@ git clone --recursive https://github.com/juliogblabla/piscsi-client-mac.git
 (After a plain clone, run `git submodule update --init --recursive`. GitHub's
 "Download ZIP" doesn't include submodules.)
 
-The build generates the protocol code from PiSCSI's `.proto` with nanopb's
+The build generates the protobuf code from PiSCSI's `.proto` with nanopb's
 generator, a Python program. Create the project's Python environment once:
 
 ```sh
@@ -102,30 +130,32 @@ cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=<Retro68-build>/toolchain/m68k-apple-
 cmake --build build
 ```
 
-The results are in `build/`: `PiSCSI Client.dsk`, a disk image for
-emulators with the application, the Control Strip module and a read-me
-("README for PiSCSI", a SimpleText document made from
-`docs/README for PiSCSI.txt`) on it,
-and the same as `PiSCSI Client.img`, a Disk Copy 4.2 image, also as
-MacBinary, `PiSCSI Client.img.bin`, which keeps the type and creator
-Disk Copy needs (decode it on the Mac);
-the application alone as `PiSCSI.dsk`, `PiSCSI.bin` (MacBinary) and
-`PiSCSI.APPL`; and the module alone as `PiSCSI Strip.dsk` and
-`PiSCSI Strip.bin`.
+The results are in `build/`:
 
-The protocol code is generated into `build/generated/`, and again
+- `PiSCSI Client.img.bin`: the disk image to bring to the Mac (see
+  Installing). It is `PiSCSI Client.img`, a Disk Copy 4.2 image, in
+  MacBinary, which keeps the type and creator Disk Copy needs.
+- `PiSCSI Client.dsk`: the same disk as a raw HFS image, for emulators.
+- The application alone: `PiSCSI.dsk`, `PiSCSI.bin` (MacBinary) and
+  `PiSCSI.APPL`.
+- The module alone: `PiSCSI Strip.dsk` and `PiSCSI Strip.bin`.
+
+The protobuf code is generated into `build/generated/`, and again
 whenever the `.proto` or `proto/piscsi_interface.options` changes.
 
-The application icon is drawn as PNG files in `icons/`, one per size
-(32×32, 16×16) and depth (1, 4 and 8 bits). The build converts them into
+The icons (the application's, the module's and the preferences files')
+are drawn as PNG files in `icons/`, one per size (32×32, 16×16) and depth
+(1, 4 and 8 bits). The build converts them into
 icon resources with [png2rez](https://github.com/juliogblabla/png2rez),
 which it first builds for your computer.
 
 ## Testing
 
-`tests/run.sh` checks the protocol code against Google's Protobuf library on
-the development machine. The user interface is tested by hand in an
-emulator; see [docs/TESTING.md](docs/TESTING.md).
+`tests/run.sh` checks the protobuf code against Google's Protobuf library on
+the development machine. The user interface is tested by hand in QEMU's
+emulation of a Quadra 800; see [docs/TESTING.md](docs/TESTING.md), which
+also explains
+[how to set up the emulator](docs/TESTING.md#set-up-the-qemu-emulator).
 
 ## Documentation
 
@@ -138,16 +168,21 @@ emulator; see [docs/TESTING.md](docs/TESTING.md).
 Planned improvements:
 
 - A Statistics view to monitor the SCSI transfer speed.
+- Contribute the build's disk image tools to Retro68, so other projects
+  can use them: `cmake/DiskImage.cmake`, `cmake/SimpleTextFile.cmake` and
+  `tools/dsk2img` ([ADR-0024](docs/adr/0024-disk-image-module-for-retro68.md)).
 
 ## Credits
 
 Built using the open-source projects [PiSCSI](https://github.com/PiSCSI/piscsi),
 [Retro68](https://github.com/autc04/Retro68) and
 [nanopb](https://jpa.kapsi.fi/nanopb/) (zlib license; a git submodule in
-`third_party/nanopb`). The protocol definition comes from PiSCSI (a git
+`third_party/nanopb`). The protobuf definition comes from PiSCSI (a git
 submodule in `third_party/piscsi`). The icon is converted by
 [png2rez](https://github.com/juliogblabla/png2rez) (GPL-3.0-or-later, used
-only as a build tool; a git submodule in `third_party/png2rez`).
+only as a build tool; a git submodule in `third_party/png2rez`). The disk
+images are made with [hfsutils](https://www.mars.org/home/rob/proj/hfs/)
+(GPL-2.0-or-later, a build tool that comes with Retro68).
 
 Developed with the help of Claude Code (Anthropic); see
 [docs/DESIGN.md](docs/DESIGN.md#ai-assistance).

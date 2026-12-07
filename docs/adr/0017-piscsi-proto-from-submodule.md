@@ -7,7 +7,7 @@ date: 2026-12-04
 
 ## Context and problem
 
-The protocol definition, `piscsi_interface.proto`, belongs to PiSCSI. It
+The protobuf definition, `piscsi_interface.proto`, belongs to PiSCSI. It
 was a copy in `proto/`, recorded only as "PiSCSI commit 485298f" in
 DESIGN.md. (Checked when switching: the copy was identical to
 `proto/piscsi_interface.proto` at that commit, and PiSCSI's `develop`
@@ -30,13 +30,13 @@ as nanopb ([ADR-0016](0016-nanopb-as-git-submodule.md)).
 
 - `generate_proto.sh` and `tests/run.sh` read
   `third_party/piscsi/proto/piscsi_interface.proto`. (Since
-  [ADR-0018](0018-generate-protocol-code-in-the-build.md) the build does,
+  [ADR-0018](0018-generate-protobuf-code-in-the-build.md) the build does,
   instead of `generate_proto.sh`.)
 - Our nanopb options stay in `proto/piscsi_interface.options` (passed to
   the generator with `-f`).
 - The generated C code is still checked in, so building the app doesn't
   need the submodule; only regenerating and the host tests do. (No longer
-  true since [ADR-0018](0018-generate-protocol-code-in-the-build.md): the
+  true since [ADR-0018](0018-generate-protobuf-code-in-the-build.md): the
   build needs the submodule.)
 
 Sparse checkout was not used: its settings aren't stored in the

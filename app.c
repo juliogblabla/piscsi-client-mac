@@ -123,7 +123,7 @@ static void DoAbout(void)
     Handle      h;
     Rect        box;
 
-    /* The version line comes from the 'vers' 1 resource (see app.r). Its
+    /* The version line comes from the 'vers' 1 resource (see version.r). Its
        long version string is packed right after the short one, so it
        starts after shortVersion's length byte and characters. */
     longVersion[0] = 0;

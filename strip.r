@@ -5,6 +5,7 @@
  */
 
 #include "constants.r"
+#include "version.r"            /* 'vers' 1 and 2: Get Info's version */
 
 /* The module's code: strip.c linked as a flat code resource (the entry
    point, StripMain, comes first). The Control Strip calls it at its

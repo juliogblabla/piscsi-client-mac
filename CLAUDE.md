@@ -15,7 +15,7 @@ tests/run.sh             # host tests of piscsi.c
 Both need the git submodules (`git submodule update --init --recursive`) and the
 `.venv` Python environment (`python3 -m venv .venv`, then
 `.venv/bin/pip install protobuf grpcio-tools`): the build generates the
-protocol code with nanopb (ADR-0018).
+protobuf code with nanopb (ADR-0018).
 
 You can't run the app: the author tests it in QEMU. Say what you couldn't
 check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
@@ -49,8 +49,8 @@ check, and add new cases to [docs/TESTING.md](docs/TESTING.md).
   Never edit files in `third_party/nanopb`; to upgrade, check out a newer
   tag there, regenerate, build and test.
 - **PiSCSI is a git submodule** (`third_party/piscsi`, ADR-0017), used only
-  for `proto/piscsi_interface.proto`. Never edit it. To follow a protocol
-  change, check out a newer PiSCSI commit there, build (the protocol code
+  for `proto/piscsi_interface.proto`. Never edit it. To follow a protobuf
+  change, check out a newer PiSCSI commit there, build (the protobuf code
   is regenerated), extend `tests/test_protocol.py`, and commit the
   submodule. Our nanopb options are in `proto/`. Generated code is never
   checked in.
