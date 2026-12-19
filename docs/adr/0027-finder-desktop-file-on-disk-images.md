@@ -95,6 +95,9 @@ All on the author's QEMU Quadra 800 with System 7.5.3 and Disk Copy.
   E is what `desktop.r` writes. The build's `Desktop.bin` was compared
   with it resource by resource, and the copy on the images with
   `Desktop.bin`.
+- The image released as 1.0a (`PiSCSI Client.img.bin`, made by the
+  build), mounted read-only by Disk Copy in QEMU: PiSCSI and PiSCSI
+  Strip showed their own icons (tested by the author on 2026-12-19).
 - `copyin.c` in Retro68's hfsutils: `hcopy -m` takes the Finder flags
   from the MacBinary header but clears "has been inited", "on desk" and
   the reserved bit; the invisible bit is set afterwards by `hattrib +i`.
