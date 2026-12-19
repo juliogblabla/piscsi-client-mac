@@ -40,3 +40,4 @@ conversation. From ADR-0001 on, decisions are recorded as they are made.
 | [0024](0024-disk-image-module-for-retro68.md) | One disk image with several files, made by a CMake module meant for Retro68 | accepted |
 | [0025](0025-disk-copy-image.md) | The disk image as a Disk Copy 4.2 file, with its MacBinary copy | accepted |
 | [0026](0026-readme-as-simpletext-document.md) | A read-me on the disk image, made from a text file by a CMake module meant for Retro68 | accepted |
+| [0027](0027-finder-desktop-file-on-disk-images.md) | A Finder Desktop file on the disk images, written by Rez | accepted |

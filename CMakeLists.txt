@@ -169,7 +169,8 @@ set_source_files_properties(${OWN_C_SOURCES} PROPERTIES
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/app.r.rsrc.bin
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/constants.r
-            ${CMAKE_CURRENT_SOURCE_DIR}/version.r ${ICON_FILES}
+            ${CMAKE_CURRENT_SOURCE_DIR}/version.r
+            ${CMAKE_CURRENT_SOURCE_DIR}/bundle.r ${ICON_FILES}
     APPEND)
 
 # ---------------------------------------------------------------------------
@@ -222,10 +223,30 @@ include(cmake/DiskImage.cmake)
 set(DISK_FILES "${APP_TARGET}.bin" "PiSCSI Strip.bin" "README for PiSCSI.bin")
 set(DISK_FILE_TARGETS ${APP_TARGET}_APPL PiSCSIStrip_sdev PiSCSI_readme)
 
+# The Finder's Desktop file for those images (desktop.r, ADR-0027), so the
+# files show their icons even when Disk Copy mounts the image read-only.
+# It holds the application's bundle (bundle.r, as app.r does) and names
+# the application file, which add_application calls ${APP_TARGET}.
+add_custom_command(
+    OUTPUT  "Desktop.bin"
+    COMMAND ${REZ} -I${REZ_INCLUDE_PATH} -I${CMAKE_CURRENT_SOURCE_DIR}
+            "-DAPP_NAME=\"${APP_TARGET}\""
+            ${CMAKE_CURRENT_SOURCE_DIR}/desktop.r
+            -o "Desktop.bin" -t FNDR -c ERIK
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/desktop.r
+            ${CMAKE_CURRENT_SOURCE_DIR}/bundle.r
+            ${CMAKE_CURRENT_SOURCE_DIR}/constants.r ${ICON_FILES}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    COMMENT "Building the Finder's Desktop file for the disk images"
+    VERBATIM)
+add_custom_target(PiSCSI_desktop DEPENDS "Desktop.bin")
+list(APPEND DISK_FILE_TARGETS PiSCSI_desktop)
+
 add_disk_image(PiSCSIClient_dsk
     OUTPUT  "PiSCSI Client.dsk"
     VOLUME  PiSCSI
     FILES   ${DISK_FILES}
+    DESKTOP "Desktop.bin"
     DEPENDS ${DISK_FILE_TARGETS})
 
 # The same, as a Disk Copy 4.2 image, for Disk Copy on the Mac.
@@ -233,5 +254,6 @@ add_disk_image(PiSCSIClient_img
     OUTPUT  "PiSCSI Client.img"
     VOLUME  PiSCSI
     FILES   ${DISK_FILES}
+    DESKTOP "Desktop.bin"
     FORMAT  diskcopy42
     DEPENDS ${DISK_FILE_TARGETS})

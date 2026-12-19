@@ -225,6 +225,13 @@ the System Folder's "Control Strip Modules" folder and restart.
       `hcopy -m`), is a Disk Copy document with no `hattrib` step; it
       opens in Disk Copy, mounts as "PiSCSI" with the three files, and Disk
       Copy reports no checksum error.
+- [ ] Mounted by Disk Copy (read-only), the "PiSCSI" disk shows
+      PiSCSI and PiSCSI Strip with their own icons (by Icon and by
+      Small Icon), with no other copy of PiSCSI on the Mac's disks;
+      no "Desktop" file is visible.
+- [ ] Converted to a read/write image in Disk Copy and mounted, the disk
+      shows the same icons, and stays fine after it is unmounted and
+      mounted again (the Finder rewrites its Desktop file).
 - [ ] "README for PiSCSI" on the image has SimpleText's document icon
       and opens in SimpleText by double-click; the lines are separate
       (no boxes for line feeds), paragraphs wrap to the window, and

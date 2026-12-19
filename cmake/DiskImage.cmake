@@ -15,6 +15,7 @@
 #       FILES   <file>.bin ...      MacBinary files (relative paths are in
 #                                   the build directory)
 #       [FORMAT dsk|diskcopy42]     default: dsk
+#       [DESKTOP <file>.bin]        the Finder's Desktop file (MacBinary)
 #       [DEPENDS <target> ...])     targets that make those files
 #
 # FORMAT dsk: a raw HFS volume, like Rez's .dsk (for emulators), sized as
@@ -29,6 +30,17 @@
 # image is also written as MacBinary, <file>.bin, which keeps them (Rez
 # writes it, with the image as its data fork). Decode that one on the
 # Mac, or copy it onto a disk image with hfsutils' hcopy -m (ADR-0025).
+#
+# DESKTOP: a Desktop file for the Finder, put in the root folder as the
+# invisible file "Desktop" (ADR-0027). The Finder keeps its desktop
+# database, which says which icon each file gets, on each volume; on a
+# volume it can't write to (a disk image that Disk Copy mounts read-only)
+# it can't make one, and shows generic icons unless the volume brings its
+# own. On small volumes the database is that old-format resource file
+# (type 'FNDR', creator 'ERIK'); larger ones use a "Desktop DB" file that
+# this module can't write, so DESKTOP is only allowed on volumes of 2 MB
+# or less. Making the file is up to the caller (with Rez: PiSCSI's is
+# desktop.r).
 #
 # <target> is a new target, built by default (ALL), that makes the image
 # whenever one of the files changes.
@@ -46,6 +58,7 @@ endif()
 # ---------------------------------------------------------------------------
 # Script mode: cmake -DOUTPUT=... -DVOLUME=... -DHFS_BIN=... -DFILES=a|b
 #                    -DFORMAT=dsk|diskcopy42 [-DDSK2IMG=... -DREZ=...]
+#                    [-DDESKTOP=...]
 #                    -P DiskImage.cmake
 
 if(CMAKE_SCRIPT_MODE_FILE)
@@ -58,7 +71,7 @@ if(CMAKE_SCRIPT_MODE_FILE)
     # header, each fork padded to 128 bytes); add 1 KB per file too, since
     # HFS rounds each fork up to a whole 512-byte block.
     set(needed 20480)
-    foreach(f IN LISTS files)
+    foreach(f IN LISTS files DESKTOP)
         file(SIZE "${f}" fsize)
         math(EXPR needed "${needed} + ${fsize} + 1024")
     endforeach()
@@ -82,6 +95,13 @@ if(CMAKE_SCRIPT_MODE_FILE)
         set(volume_file "${OUTPUT}")
     endif()
     math(EXPR kilobytes "${size} / 1024")
+
+    # The old Desktop file is only used on small volumes (see DESKTOP
+    # above).
+    if(DESKTOP AND size GREATER 2097152)
+        message(FATAL_ERROR "${OUTPUT}: DESKTOP needs a volume of 2 MB or "
+            "less, and the files need ${kilobytes} KB")
+    endif()
 
     # hmount remembers the open volume in $HOME/.hcwd, and the other
     # commands read it there: keep it next to the image, not in the
@@ -107,6 +127,13 @@ if(CMAKE_SCRIPT_MODE_FILE)
         # ":" is the volume's root folder.
         run(${HFS_BIN}/hcopy -m "${f}" :)
     endforeach()
+    if(DESKTOP)
+        # Named "Desktop" whatever the MacBinary file says, and made
+        # invisible (+i; hcopy keeps the type and creator, 'FNDR' and
+        # 'ERIK', from the MacBinary header).
+        run(${HFS_BIN}/hcopy -m "${DESKTOP}" :Desktop)
+        run(${HFS_BIN}/hattrib +i :Desktop)
+    endif()
     run(${HFS_BIN}/humount)
 
     if(FORMAT STREQUAL "diskcopy42")
@@ -171,7 +198,8 @@ function(_disk_image_dsk2img exe_var)
 endfunction()
 
 function(add_disk_image target)
-    cmake_parse_arguments(ARG "" "OUTPUT;VOLUME;FORMAT" "FILES;DEPENDS" ${ARGN})
+    cmake_parse_arguments(ARG "" "OUTPUT;VOLUME;FORMAT;DESKTOP"
+                          "FILES;DEPENDS" ${ARGN})
     if(NOT ARG_OUTPUT OR NOT ARG_VOLUME OR NOT ARG_FILES)
         message(FATAL_ERROR "add_disk_image: OUTPUT, VOLUME and FILES are needed")
     endif()
@@ -191,6 +219,14 @@ function(add_disk_image target)
         list(APPEND files "${f}")
     endforeach()
     string(REPLACE ";" "|" files_arg "${files}")
+
+    set(desktop_args "")
+    set(desktop_file "")
+    if(ARG_DESKTOP)
+        get_filename_component(desktop_file "${ARG_DESKTOP}" ABSOLUTE
+                               BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+        set(desktop_args "-DDESKTOP=${desktop_file}")
+    endif()
 
     # FORMAT diskcopy42 also needs dsk2img, built first.
     set(tool_args "")
@@ -214,8 +250,10 @@ function(add_disk_image target)
                 "-DFILES=${files_arg}"
                 "-DFORMAT=${ARG_FORMAT}"
                 ${tool_args}
+                ${desktop_args}
                 -P "${_DISK_IMAGE_SCRIPT}"
-        DEPENDS ${files} "${_DISK_IMAGE_SCRIPT}" ${tool_files}
+        DEPENDS ${files} ${desktop_file} "${_DISK_IMAGE_SCRIPT}"
+                ${tool_files}
         COMMENT "Building the disk image ${ARG_OUTPUT}"
         VERBATIM)
     add_custom_target(${target} ALL DEPENDS "${output}")

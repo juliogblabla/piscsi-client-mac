@@ -340,33 +340,9 @@ resource 'MENU' (kInsertDeviceMenuID) {
 
 /* ---------------- Finder: the application's icon ---------------- */
 
-/* The icon family (ADR-0019). png2rez converted each PNG in icons/ into
- * a file in the build directory, where Rez runs; $$read includes the
- * file's bytes as the resource's data. The Finder picks the member that
- * suits the size and the screen's colors: 'ICN#' and 'ics#' also hold the
- * mask (which pixels belong to the icon) for their size. */
-data 'ICN#' (kAppIconID, purgeable) { $$read("app-ICN.bin") };
-data 'icl4' (kAppIconID, purgeable) { $$read("app-icl4.bin") };
-data 'icl8' (kAppIconID, purgeable) { $$read("app-icl8.bin") };
-data 'ics#' (kAppIconID, purgeable) { $$read("app-ics.bin") };
-data 'ics4' (kAppIconID, purgeable) { $$read("app-ics4.bin") };
-data 'ics8' (kAppIconID, purgeable) { $$read("app-ics8.bin") };
-
-/* The preferences files' icon family (ADR-0020), made the same way. */
-data 'ICN#' (kPrefsIconID, purgeable) { $$read("prefs-ICN.bin") };
-data 'icl4' (kPrefsIconID, purgeable) { $$read("prefs-icl4.bin") };
-data 'icl8' (kPrefsIconID, purgeable) { $$read("prefs-icl8.bin") };
-data 'ics#' (kPrefsIconID, purgeable) { $$read("prefs-ics.bin") };
-data 'ics4' (kPrefsIconID, purgeable) { $$read("prefs-ics4.bin") };
-data 'ics8' (kPrefsIconID, purgeable) { $$read("prefs-ics8.bin") };
-
-/* The Control Strip module file's icon family (ADR-0022). */
-data 'ICN#' (kStripFileIconID, purgeable) { $$read("strip-ICN.bin") };
-data 'icl4' (kStripFileIconID, purgeable) { $$read("strip-icl4.bin") };
-data 'icl8' (kStripFileIconID, purgeable) { $$read("strip-icl8.bin") };
-data 'ics#' (kStripFileIconID, purgeable) { $$read("strip-ics.bin") };
-data 'ics4' (kStripFileIconID, purgeable) { $$read("strip-ics4.bin") };
-data 'ics8' (kStripFileIconID, purgeable) { $$read("strip-ics8.bin") };
+/* The icon families, file references and bundle are in bundle.r,
+   shared with the Desktop file on the disk images (desktop.r). */
+#include "bundle.r"
 
 /* The signature resource: its type is the application's creator code
  * (CREATOR in CMakeLists.txt, kAppCreator in constants.r), and the Finder shows its string in the
@@ -374,38 +350,6 @@ data 'ics8' (kStripFileIconID, purgeable) { $$read("strip-ics8.bin") };
 type 'PiSC' as 'STR ';
 resource 'PiSC' (0, purgeable) {
     "PiSCSI Client for Macintosh"
-};
-
-/* File references: files of type 'APPL' (this application itself) use
- * local icon 0. Files of type 'TEXT' with our creator, the files in the
- * Preferences folder that prefs.c writes, use local icon 1. (An 'FREF'
- * also tells the Finder that the application accepts files of that type
- * dropped on its icon.) */
-resource 'FREF' (kAppFREFID, purgeable) {
-    'APPL', 0, ""
-};
-
-resource 'FREF' (kPrefsFREFID, purgeable) {
-    'TEXT', 1, ""
-};
-
-/* The Control Strip module file ('sdev', with our creator) uses local
-   icon 2. */
-resource 'FREF' (kStripFREFID, purgeable) {
-    'sdev', 2, ""
-};
-
-/* The bundle ties it together for the Finder: for creator 'PiSC', local
- * icon 0 is the icon family kAppIconID and local icon 1 is kPrefsIconID;
- * local FREFs 0 and 1 are kAppFREFID and kPrefsFREFID. The Finder picks a
- * file's icon from its creator and type: it finds the application with
- * that creator, then the 'FREF' for that type in its bundle. */
-resource 'BNDL' (kAppBNDLID, purgeable) {
-    kAppCreator, 0,
-    {
-        'ICN#', {0, kAppIconID, 1, kPrefsIconID, 2, kStripFileIconID},
-        'FREF', {0, kAppFREFID, 1, kPrefsFREFID, 2, kStripFREFID}
-    }
 };
 
 /* ---------------- Process Manager info ---------------- */

@@ -71,7 +71,9 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `strip.c`, `strip.r` | The Control Strip module: a code resource of type `'sdev'` in its own file, "PiSCSI Strip"; its menu sends Apple events to the application. |
 | `pstr.c/.h` | Small string helpers (Pascal and C strings), setting long dialog texts, the error alert. |
 | `constants.r` | Resource IDs and dialog item numbers, shared by the Rez and C sources. |
-| `app.r` | The application's resources: menus, dialogs, alerts, the pop-up control, `SIZE`, the icon family and the Finder's `BNDL`/`FREF`. |
+| `app.r` | The application's resources: menus, dialogs, alerts, the pop-up control, `SIZE`, the signature resource; it includes `bundle.r`. |
+| `bundle.r` | The Finder bundle: the icon families, `FREF`s and `BNDL`, included by `app.r` and `desktop.r`. |
+| `desktop.r` | The Finder's invisible Desktop file for the disk images (type `FNDR`, creator `ERIK`), so their files show icons when mounted read-only (ADR-0027). |
 | `version.r` | The `vers` resources (the version), included by `app.r` and `strip.r`. |
 | `icons/` | The application and preferences icons as PNG files, one per size and depth, converted by png2rez during the build. |
 | `proto/` | Our nanopb options for PiSCSI's `piscsi_interface.proto`. |
@@ -79,7 +81,7 @@ Transport needs a 68030 or later). It was tested in QEMU.
 | `third_party/nanopb/` | nanopb 0.4.9.3 (zlib license), a git submodule pinned to the `nanopb-0.4.9.3` tag. |
 | `third_party/png2rez/` | png2rez (GPL-3.0-or-later, a build tool only), a git submodule pinned to commit 67f0fa9: converts the icon PNGs into resources. |
 | `CMakeLists.txt` | The build, with Retro68's `add_application`. It also generates the protobuf code with nanopb into `build/generated/`, and converts the icons with png2rez. |
-| `cmake/DiskImage.cmake` | `add_disk_image`: a disk image with several Mac files (MacBinary), as a raw `.dsk` sized to fit as Rez does, or as a Disk Copy 4.2 image; made with Retro68's hfsutils. Used for `PiSCSI Client.dsk` and `.img`; written to be contributed to Retro68 (ADR-0024, ADR-0025). |
+| `cmake/DiskImage.cmake` | `add_disk_image`: a disk image with several Mac files (MacBinary), as a raw `.dsk` sized to fit as Rez does, or as a Disk Copy 4.2 image; made with Retro68's hfsutils. Can add a Finder Desktop file (`DESKTOP`, ADR-0027). Used for `PiSCSI Client.dsk` and `.img`; written to be contributed to Retro68 (ADR-0024, ADR-0025). |
 | `cmake/SimpleTextFile.cmake` | `add_simpletext_file`: a text file from the source tree as a SimpleText document (`TEXT`/`ttxt`, CR line endings) in MacBinary, written by Rez. Used for the read-me; written to be contributed to Retro68 (ADR-0026). |
 | `docs/README for PiSCSI.txt` | The read-me on the disk image (ASCII, one paragraph per line). |
 | `tools/dsk2img/` | A small C program for the development machine: converts a raw floppy-sized `.dsk` into a Disk Copy 4.2 image. Built by DiskImage.cmake (ADR-0025). |
@@ -250,6 +252,7 @@ was chosen and why, and the consequences. In short:
 | [0024](adr/0024-disk-image-module-for-retro68.md) | One disk image with both files, by `add_disk_image` (cmake/DiskImage.cmake, hfsutils), to be contributed to Retro68 | A custom command in CMakeLists.txt; a Rez option or a libhfs tool |
 | [0025](adr/0025-disk-copy-image.md) | The disk image also as a Disk Copy 4.2 file (`dsk2img`, a C tool for the development machine) and its MacBinary copy (Rez), for Disk Copy on the Mac | Disk Copy 6 (NDIF); CMake or Python for the checksum; `hattrib` by hand; AppleSingle/AppleDouble |
 | [0026](adr/0026-readme-as-simpletext-document.md) | A read-me on the disk image: `docs/README for PiSCSI.txt` made into a SimpleText document by `add_simpletext_file` (cmake/SimpleTextFile.cmake, Rez), ASCII only | `.txt` files in `add_disk_image`; a Rez option; a C tool; `hcopy -t`; UTF-8 to MacRoman |
+| [0027](adr/0027-finder-desktop-file-on-disk-images.md) | A Finder Desktop file on the disk images (`desktop.r`, Rez; `DESKTOP` in `add_disk_image`), so the icons show when Disk Copy mounts them read-only; the bundle moved to `bundle.r` | A note in the read-me; an image made in an emulator; a Desktop DB |
 
 ---
 
@@ -351,6 +354,13 @@ author: version 0.9, then 0.95, then 1.0, in December 2026.
 32. **Version 1.0:** the Control Strip module with its menu of devices
     and images, the device check and Force Eject warning at Insert, and
     the disk images with the application, the module and the read-me.
+33. **Icons on read-only disk images:** Disk Copy mounts the images
+    read-only, so the Finder couldn't build its desktop database there
+    and showed generic icons. The images now carry the old-format
+    Desktop file the Finder uses on small volumes, written by Rez from
+    `desktop.r`; its format was read from the file the Finder wrote,
+    then tested in QEMU with five variants. The bundle moved to
+    `bundle.r`, shared by `app.r` and `desktop.r` (ADR-0027).
 
 ---
 

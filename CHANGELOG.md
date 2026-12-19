@@ -2,9 +2,20 @@
 
 All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-the `vers` resources in `version.r`.
+the `vers` resources in `version.r`, except 1.0a: a release of the disk
+image only, whose application and module still say 1.0.
 
 ## [Unreleased]
+
+## [1.0a] - 2026-12
+
+### Fixed
+
+- The files on `PiSCSI Client.img` show their own icons when Disk Copy
+  mounts the image, which it does read-only. The disk images now carry
+  the Finder's invisible Desktop file, built from the application's
+  icons. (`PiSCSI.dsk` and `PiSCSI Strip.dsk`, one file each, still show
+  generic icons there.)
 
 ## [1.0] - 2026-12
 
