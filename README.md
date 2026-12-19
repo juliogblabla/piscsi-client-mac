@@ -8,7 +8,7 @@ It comes as two pieces: the application, **PiSCSI**, and a Control Strip
 module, **PiSCSI Strip**. With the module, inserting an image is a single
 click away in any application, without a web browser.
 
-## What it does (version 1.0)
+## What it does (version 1.0a)
 
 - **Reload (⌘R):** gets the removable devices and the image files from the
   PiSCSI server.
@@ -21,6 +21,32 @@ click away in any application, without a web browser.
   selected device's images, and Reload.
 - **Preferences… (⌘,):** the PiSCSI host name or IP address, the port
   (default 6868) and the password, if the server needs one.
+
+## Installing
+
+Check the [Requirements](#requirements) first. Then:
+
+1. Download `PiSCSI Client.img.bin` from the
+   [latest release](https://github.com/juliogblabla/piscsi-client-mac/releases/latest).
+   It is a Disk Copy image in MacBinary form.
+2. Copy the file to your Mac and decode it with StuffIt Expander, which
+   gives `PiSCSI Client.img`. (For an emulator, you can instead copy it
+   onto a disk image from a modern computer with hfsutils' `hcopy -m`,
+   which decodes it on the way.)
+3. Mount the disk image: drop `PiSCSI Client.img` on Disk Copy's icon.
+   The "PiSCSI" disk appears on the desktop, with the application, the
+   module and "README for PiSCSI", a SimpleText document with these
+   steps.
+4. Copy **PiSCSI**, the application, to any folder on the hard disk (the
+   module needs it too). Copy **PiSCSI Strip**, the Control Strip module,
+   into the "Control Strip Modules" folder in the System Folder.
+
+   ![The "PiSCSI" disk mounted by Disk Copy, with arrows from PiSCSI to the Macintosh HD window and from PiSCSI Strip to the Control Strip Modules folder in the System Folder](docs/images/screenshot-installing.png)
+
+5. Restart: the Control Strip reads its modules only at startup.
+
+Then open PiSCSI, enter your PiSCSI's address in Preferences, and choose
+Reload.
 
 ## Screenshots
 
@@ -56,27 +82,6 @@ how to eject it in the Finder, and why Force Eject is not recommended.
   6868 by default).
 - For the module: the Control Strip. System 7.5.3 installs it on
   PowerBooks; on other Macs, choose it in the Installer's Custom Install.
-
-## Installing
-
-Get `PiSCSI Client.img.bin`, a Disk Copy image in MacBinary form (from
-the project's GitHub releases, or from the build: see Building), and
-decode it on the Mac (StuffIt Expander does it), or copy it onto a disk
-image from a modern computer with hfsutils' `hcopy -m`. Open the decoded
-`PiSCSI Client.img` in Disk Copy to mount the "PiSCSI" disk. It holds:
-
-- **PiSCSI**, the application: copy it to the hard disk. The module needs
-  it too.
-- **PiSCSI Strip**, the Control Strip module: drag it into the
-  "Control Strip Modules" folder in the System Folder, then restart (the
-  Control Strip reads its modules only at startup).
-- **README for PiSCSI**, a SimpleText document with these steps.
-
-Then open PiSCSI, enter the PiSCSI's address in Preferences, and choose
-Reload.
-
-For emulators that take floppy disk images, `PiSCSI Client.dsk` is the same
-disk as a raw HFS image.
 
 ## Development and testing setup
 
